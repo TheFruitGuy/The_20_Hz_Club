@@ -50,6 +50,23 @@ AI-aided pair:
 - Loudness changes what each model finds: at +20 dB Whale-VAD gives more than twice as many false alarms
   and NAVE finds fewer calls, YOLO hardly changes.
 
+## Phase II
+
+AI-aided pair:
+
+We tested how NAVE copes with the Z-call pitch drift. We shifted the dev audio down 0.5 Hz, about the size of the drift, and tried to recover it by also running the audio shifted up and taking the frame-wise maximum ("shift+max"). Five seeds, dev sites, thresholds tuned leave-one-site-out.
+
+| dev audio | BMABZ recall | BMABZ F1 | macro B |
+|---|---|---|---|
+| as is | 0.58 | 0.51 | 0.50 |
+| shifted down 0.5 Hz | 0.25 | 0.36 | 0.43 |
+| shifted down 0.5 Hz, shift+max | 0.59 | 0.52 | 0.46 |
+
+- Shift+max costs nothing without drift (macro B +0.003).
+- The 0.59 is an upper bound, because the maximum contains the undrifted audio. With the shifts applied to the drifted audio instead (seed 666), recall goes 0.27 → 0.56 at −0.5 Hz and 0.09 → 0.55 at −0.75 Hz, a drift that is not in the shift set.
+- The shift adds false alarms: its DC offset becomes a slow wobble that D and BP react to. Removing the file mean before shifting brings BP F1 back to its undrifted value (seed 666).
+- A label-free threshold rule, which sets a site's threshold so that its detections per hour match the other sites, raises macro B from 0.501 to 0.526 (+0.025, all five seeds), mostly at kerguelen2014.
+
 ## Repo
 
 ```
