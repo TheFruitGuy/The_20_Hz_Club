@@ -65,7 +65,7 @@ We tested how NAVE copes with the Z-call pitch drift. We shifted the dev audio d
 - Shift+max costs nothing without drift (macro B +0.003).
 - The 0.59 is an upper bound, because the maximum contains the undrifted audio. With the shifts applied to the drifted audio instead (seed 666), recall goes 0.27 → 0.56 at −0.5 Hz and 0.09 → 0.55 at −0.75 Hz, a drift that is not in the shift set.
 - The shift adds false alarms: its DC offset becomes a slow wobble that D and BP react to. Removing the file mean before shifting brings BP F1 back to its undrifted value (seed 666).
-- A label-free threshold rule, which sets a site's threshold so that its detections per hour match the other sites, raises macro B from 0.501 to 0.526 (+0.025, all five seeds), mostly at kerguelen2014.
+- A label-free threshold rule, which sets a site's threshold so that its detections per hour match the other sites, raises BMABZ F1 from 0.519 to 0.594 and macro B from 0.501 to 0.526 (+0.025, all five seeds), mostly at kerguelen2014. It only works for BMABZ: applied to all three classes, macro B falls to 0.454 (worse in all five seeds), mainly because BP F1 drops from 0.518 to 0.327 (D from 0.435 to 0.410). The rule assumes a similar call rate at every site. That holds for BMABZ (labels per hour differ by 1.7 times between the three sites) but not for BP (12 times). It is tested on three site-years, two of them at the same place, so it is exploratory.
 
 ## Repo
 
