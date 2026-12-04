@@ -3,7 +3,8 @@
     python -m aivis.phase2.deck_options             all of them
     python -m aivis.phase2.deck_options <name>      one of: minute, calltypes, models, fail, pitch, loudness, cue,
                                                     retrain, summary, and for deck v3 (the example window EXAMPLE)
-                                                    example_task, example_video, example_chorus, models_v3
+                                                    example_task, example_video, example_video_gs,
+                                                    example_chorus, models_v3
 
 Needs the Phase I tables labels_wide_loso, label_outcomes_loso, event_outcomes_loso, probe_results and
 zcall_peak_by_year, outputs/phase2/lecture (hero.npz, saliency.npz) and the tables cue_retrained and
@@ -659,8 +660,9 @@ def _task_layout(W: int = 1500, H: int = 650):
     return fig, ax, rows
 
 
-def _task_state(fig, ax, rows, lab, ev, t: float | None, W: int = 1500, H: int = 650):
-    """Everything that appears up to time t (None: the whole window). Returns the artists, to remove them again."""
+def _task_state(fig, ax, rows, lab, ev, t: float | None, W: int = 1500, H: int = 650, head: bool = True):
+    """Everything that appears up to time t (None: the whole window), with the playhead at t unless head is False.
+    Returns the artists, to remove them again."""
     t = 60.0 if t is None else t
     art = []
     for r in lab.itertuples():
@@ -694,7 +696,7 @@ def _task_state(fig, ax, rows, lab, ev, t: float | None, W: int = 1500, H: int =
                                              edgecolor=CLS_COL[e.cls], lw=1.8, zorder=4)))
         art.append(fig.text(20 / W, 1 - (306 + j * 88 + 54) / H, f"{found} / {len(lab)} found", fontsize=M, va="center",
                             color=INK if m == "yolo" else MODEL_COL[m]))
-    if t < 60:
+    if head and t < 60:
         for a in (ax, *rows):
             art.append(a.axvline(t, color=ORANGE, lw=2.2, zorder=8))
     return art
@@ -715,11 +717,26 @@ def example_task() -> None:
     put(fig, "example_task")
 
 
+LEAD_GS = 2.0     # Google Slides copy of the task video: the empty minute, no playhead, for 2 s before it starts,
+HOLD_GS = 75.0    # and its last frame held 75 s, longer than the slide, so it never ends on a black play button
+
+
 def example_video() -> None:
     """The task figure as a video with sound: a playhead runs through the window SPEED times faster than real time
     while the audio plays at the same speed, so the calls become audible (26 Hz becomes 26 x SPEED Hz). Label boxes
     appear when the playhead reaches them, each model's detections grow with it, a dot fills once a found call has
     passed, and the counts go up. The last frame stays for 1.5 s. Saved as deck_opt_example_video.mp4."""
+    _example_video("deck_opt_example_video.mp4")
+
+
+def example_video_gs() -> None:
+    """The same video for Google Slides, which shows a black play button once a video ends: LEAD_GS s of the empty
+    minute without the playhead (and silence) first, the last frame held HOLD_GS s. Saved as
+    deck_opt_example_video_hold.mp4."""
+    _example_video("deck_opt_example_video_hold.mp4", lead=LEAD_GS, hold=HOLD_GS)
+
+
+def _example_video(name: str, lead: float = 0.0, hold: float = 0.0) -> None:
     import subprocess
     import tempfile
 
@@ -748,21 +765,30 @@ def example_video() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         silent, audio = Path(d) / "v.mp4", Path(d) / "a.wav"
-        sf.write(str(audio), x.astype(np.float32), sr * SPEED, subtype="PCM_16")
+        xa = np.concatenate([np.zeros(int(round(lead * sr * SPEED))), x])
+        sf.write(str(audio), xa.astype(np.float32), sr * SPEED, subtype="PCM_16")
         w = FFMpegWriter(fps=FPS, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast"])
         n = int(round(60 / SPEED * FPS))
+        k = int(round(lead * FPS))
         with w.saving(fig, str(silent), dpi=1.28 * PX):
-            for i in range(n + int(1.5 * FPS)):
-                t = min(60.0 * i / n, 60.0)
-                art = _task_state(fig, ax, rows, lab, ev, t if i < n else None)
+            for i in range(k + n + int(1.5 * FPS)):
+                j = i - k
+                if j < 0:
+                    art = _task_state(fig, ax, rows, lab, ev, -1.0, head=False)   # before the window: nothing shown yet
+                else:
+                    t = min(60.0 * j / n, 60.0)
+                    art = _task_state(fig, ax, rows, lab, ev, t if j < n else None)
                 w.grab_frame()
                 for a in art:
                     a.remove()
-        out = OUT / "deck_opt_example_video.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(audio), "-c:v", "copy",
-                        "-c:a", "aac", "-ar", "44100", "-b:a", "128k", "-af", "apad", "-shortest", str(out)], check=True)
+        out = OUT / name
+        vid = (["-vf", f"tpad=stop_mode=clone:stop_duration={hold}", "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "20", "-pix_fmt", "yuv420p"] if hold else ["-c:v", "copy"])
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(audio), *vid,
+                        "-c:a", "aac", "-ar", "44100", "-b:a", "128k", "-af", "apad", "-shortest",
+                        "-movflags", "+faststart", str(out)], check=True)
     plt.close(fig)
-    print("deck_options example_video", out.stat().st_size // 1024, "kB")
+    print("deck_options", name, out.stat().st_size // 1024, "kB")
 
 
 def example_chorus() -> None:
@@ -795,10 +821,10 @@ def drift_fix(W: int = 1210, H: int = 183):
     """The other pair's Phase II fix for the Z-call drift, as a strip under the ICE curves (Q1): NAVE's recall of
     blue whale calls on dev audio shifted down, as is and with shift+max (the audio also run 0.5 and 1 Hz higher,
     frame-wise maximum, the shifts chained on the drifted audio so no clean copy is in the max). Seed 666, thresholds
-    tuned leave-one-site-out on the unshifted audio. Numbers from the AI-aided pair's Phase II runs (team repo,
+    tuned leave-one-site-out on the unshifted audio. Numbers from Pair A's Phase II runs (team repo,
     results/phase2; no drift from tta_drift_scores.csv, the chained runs as reported by the pair)."""
     fig = canvas(W, H)
-    fig.text(0, 1 - 4 / H, "AI-aided pair: recall of blue whale calls with shift+max at test time (NAVE, seed 666)",
+    fig.text(0, 1 - 4 / H, "Pair A: recall of blue whale calls with shift+max at test time (NAVE, seed 666)",
              fontsize=S, color=INK, fontweight="bold", va="top", ha="left")
     ax = box(fig, 250, 44, W - 260, H - 44 - 40)
     rows = DRIFT_FIX["rows"]
@@ -829,7 +855,7 @@ def drift_fix(W: int = 1210, H: int = 183):
 
 FIGURES = {"minute": minute, "calltypes": calltypes, "models": models, "fail": fail, "pitch": pitch,
            "loudness": loudness, "cue": cue, "retrain": retrain, "summary": summary, "example_task": example_task,
-           "example_video": example_video, "example_chorus": example_chorus,
+           "example_video": example_video, "example_video_gs": example_video_gs, "example_chorus": example_chorus,
            "models_v3": lambda: models("example", "_v3"), "drift_fix": drift_fix}
 
 

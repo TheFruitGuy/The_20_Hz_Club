@@ -51,6 +51,8 @@
 #   w82     CPU            chorus and D labels per minute, dev and the 8 training sites (W82)
 #   w83     CPU            D labels reaching into the 24 to 28 Hz band against the rest, base and retrained seeds (W83)
 #   fine    CPU            scoring of the five-output NAVE against AUG, centre stitching, base and caps (F1 to F4)
+#   drift   GPU AIVIS_GPUS Pair A's Z-call drift fix (shift+max) in four more NAVE seeds, sessions drift0 to
+#                          drift1337 (W84, aivis/phase2/drift); AIVIS_GPUS="a b c d" puts one seed on each GPU
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd)
@@ -179,4 +181,19 @@ launch w80 "" "$PY -m aivis.phase2.cue sites"
 launch w82 "" "$PY -m aivis.phase2.cue cooccur --train"
 launch w83 "" "$PY -m aivis.phase2.cue lowtail"
 launch fine "" "$PY -m aivis.phase1.decode run --models AUG FINE --pipelines centre --decoders base caps --tag fine --workers 10"
+DG=(${AIVIS_GPUS:-$G $G $G $G})
+DR="PYTHONPATH=$REPO $PY aivis/phase2/drift"
+i=0
+for s in 0 1 42 1337; do
+    dg=${DG[$i]:-$G}
+    i=$((i + 1))
+    cmd="$DR/drift_recovery.py --seeds $s --device cuda --workers 6 && $DR/drift_dc_offset_chained_shift.py --seed $s --pre mean --device cuda --workers 6"
+    if [[ "$WANT" == *" drift "* ]]; then
+        KEEP=$WANT; WANT=" drift$s "
+        launch "drift$s" "$dg" "$cmd"
+        WANT=$KEEP
+    else
+        launch "drift$s" "$dg" "$cmd"
+    fi
+done
 tmux ls 2>/dev/null || true
