@@ -6,7 +6,7 @@ Parajuli (Q1, what makes a model say whale, and Q2, what context it uses). Pair 
 why the models miss calls). The models are the task's YOLO baseline, Whale-VAD (2025 system) and NAVE (2026 system),
 all scored on the three held-out dev sites (casey2017, kerguelen2014, kerguelen2015).
 
-## 1. Single neurons: the Z-call neuron fires on D-calls in the chorus (Pair A, AI-assisted)
+## 1. The Z-call neuron fires on D-calls in the chorus · Pair A · feature visualisation, top examples
 
 ![One NAVE neuron per call type: the optimised input on the left, its nine top real snippets on the right](results/phase2/suppl/neurons.png)
 
@@ -22,7 +22,7 @@ a call of the neuron's own type, grey: anything else; orange: where it fires mos
 
 One channel of the released NAVE seed; an illustration, the test of Q2 is in the talk (band removal and retraining).
 
-## 2. NAVE finds D-calls in two ways (Pair A, AI-assisted)
+## 2. NAVE finds D-calls in two ways · Pair A · SpRAy
 
 ![SpRAy map of 300 D-calls found by NAVE: one group explained through the call, one through the chorus](results/phase2/suppl/spray_d_strategies.png)
 
@@ -34,7 +34,7 @@ Spectral relevance analysis (SpRAy): the saliency maps of 300 D-calls NAVE found
   to the call, none at 26 Hz.
 - The chorus group depends on the site: 78 % of the casey2017 calls, 33 % of kerguelen2015.
 
-## 3. A technique that did not work: TCAV (Pair A, AI-assisted)
+## 3. A technique that did not work · Pair A · TCAV
 
 ![TCAV scores of four sound concepts for every NAVE block and Whale-VAD layer](results/phase2/suppl/tcav.png)
 
@@ -48,7 +48,7 @@ Testing with concept activation vectors, with four concepts (26 Hz tone, downswe
 
 So TCAV could not answer Q2 for NAVE; saliency maps, band removal and retraining did.
 
-## 4. Call types separate through the layers, D last (Pair A, AI-assisted)
+## 4. Call types separate through the layers, D last · Pair A · UMAP projections per layer
 
 ![UMAP of the dev items at each depth of NAVE, Whale-VAD and YOLO, coloured by call type](results/phase2/suppl/layers_umap.png)
 
@@ -59,7 +59,7 @@ Projections of the same dev items at each depth, with the silhouette of the thre
 - In Whale-VAD the separation stays low (0.28 at the end), and its D-calls stay mixed with the rest, which fits its
   low D recall.
 
-## 5. The DC offset behind the extra false alarms of the drift fix (Pair A, AI-assisted)
+## 5. The DC offset behind the extra false alarms of the drift fix · Pair A · input intervention (mean removal)
 
 The single-sideband shift that simulates the drift (and the shift+max fix) turns the recordings' DC offset into a
 slow oscillation that the D and fin outputs react to. Removing the file mean (or a 2 Hz high-pass) before the 0.5 Hz
@@ -67,7 +67,7 @@ shift brings fin pulse F1 back to its undrifted value (0.527 against 0.530), rec
 pulse precision loss and 60 % of the D precision loss, and adds 0.017 macro F1. D keeps a gap (F1 0.444 against
 0.472). Seed 666; the other seeds are running.
 
-## 6. A threshold rule without labels (Pair A, AI-assisted)
+## 6. A threshold rule without labels · Pair A · detection-rate calibration
 
 For a held-out site, the threshold is set so that its detections per hour match those of the two tuning sites at
 their best threshold; no labels of the new site are needed. Mean over the five NAVE seeds, leave one site out:
@@ -83,7 +83,7 @@ classes it falls to 0.454. The rule assumes a similar call rate at every site, w
 (labels per hour differ by a factor of 1.7 between the dev sites) but not for fin pulses (a factor of 12). Three
 site-years, two of them at the same place, so this is exploratory; not tested on 2019/20.
 
-## 7. Louder context, not other calls, holds a call down (Pair B, AI-assisted)
+## 7. Louder context, not other calls, holds a call down · Pair B · context ablation
 
 ![Detection of a faint call with neighbouring calls, and the retention of hits when the context gets louder or quieter](results/phase2/suppl/context_level.png)
 
