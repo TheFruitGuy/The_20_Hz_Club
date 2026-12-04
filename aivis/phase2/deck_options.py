@@ -815,12 +815,12 @@ def example_chorus() -> None:
 
 
 # BMABZ recall on the joined dev sites per NAVE seed: no drift, 0.5 Hz lower as is and with shift+max, 0.75 Hz lower as
-# is and with shift+max. Seeds 0, 1, 42, 1337: tta_drift_checks_scores_seed<N>.csv of the drift job (W84, threshold
-# step 0.05, aivis/phase2/drift/w84_check.py). Seed 666: as reported by Pair A (the W84 registration), no drift from
-# their tta_drift_scores.csv.
+# is and with shift+max. All five seeds from tta_drift_checks_scores_seed<N>.csv of the drift scripts in
+# aivis/phase2/drift (threshold step 0.05, printed by aivis/phase2/drift/w84_check.py); seed 666 run again with the
+# same scripts on 04.12.2026, matching what Pair A reported for it.
 DRIFT_SEEDS = {0: (0.564, 0.185, 0.475, 0.033, 0.451), 1: (0.544, 0.232, 0.451, 0.100, 0.433),
                42: (0.639, 0.277, 0.552, 0.093, 0.542), 1337: (0.540, 0.256, 0.498, 0.081, 0.480),
-               666: (0.632, 0.27, 0.56, 0.09, 0.55)}
+               666: (0.633, 0.274, 0.561, 0.090, 0.551)}
 _m = np.mean(list(DRIFT_SEEDS.values()), axis=0)
 DRIFT_FIX = {"no drift": float(_m[0]), "rows": [("0.5 Hz lower", float(_m[1]), float(_m[2])),
                                                 ("0.75 Hz lower", float(_m[3]), float(_m[4]))]}
