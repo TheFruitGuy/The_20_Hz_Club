@@ -38,6 +38,18 @@ def put(fig, name: str, dpi: int = 240) -> None:
     common.say("deck", name)
 
 
+def z_squares(ax, fig, x0: float, x1: float, fmax: float, band=(24.0, 28.0)) -> None:
+    """The 24 to 28 Hz band marked by an orange square at both inner edges of a panel, as on the example minute of
+    the same slide (deck_options.example_chorus), so one legend square fits both figures."""
+    from matplotlib.patches import Rectangle
+    pos = ax.get_position()
+    W, H = fig.get_size_inches()
+    h_in = (band[1] - band[0]) / fmax * pos.height * H
+    w = h_in / (pos.width * W) * (x1 - x0)
+    for a in (x0, x1 - w):
+        ax.add_patch(Rectangle((a, band[0]), w, band[1] - band[0], color=sl.ORANGE, lw=0, zorder=6))
+
+
 def saliency() -> None:
     """The three average D saliency maps of 21b without the bar panel."""
     from matplotlib.colors import LinearSegmentedColormap
@@ -64,7 +76,7 @@ def saliency() -> None:
         ax.set_xlabel("s from the D-call", fontsize=15)
         ax.set_yticks([0, 26, 50, 100] if j == 0 else [])
         ax.grid(False)
-        sl.z_marks(ax, -10, 10)
+        z_squares(ax, fig, -10, 10, 100)
         if j == 0:
             ax.set_ylabel("Hz", fontsize=15)
             ax.annotate("Z chorus\n(26 Hz)", xy=(-2.5, 26), xytext=(-9.4, 9), fontsize=15, color=sl.DARK_ORANGE,
