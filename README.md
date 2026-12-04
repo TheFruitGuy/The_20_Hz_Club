@@ -62,6 +62,11 @@ After switching roles, both pairs used AI (Claude) to run the explanation tests 
 saliency maps and surrogate trees. The hypotheses were written down before each test, and the 344 copied
 2014 → 2015 labels were traced by hand and confirmed with the organisers. More results in [`suppl.md`](suppl.md).
 
+The Phase II explanation code behind the findings below (`aivis/phase2/`: ICE, neurons, saliency, band removal,
+retraining, saliency on misses, surrogate tree, label audit; all except Pair A's drift fix and threshold rule) was
+implemented and run by Matthias Nagl for both pairs' questions, so the commits are his. Every test is pre-registered in
+[`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) (W rows).
+
 ### Pair A (Abhirup Mitra, Gaurav Parajuli): what makes a model say whale (Q1), and what context it uses (Q2)
 
 - ICE curves: blue whale calls are lost within 1 Hz below the training pitch. NAVE finds 36 of 40 probe calls as
@@ -106,11 +111,13 @@ We tested how NAVE copes with the Z-call pitch drift. We shifted the dev audio d
 aivis/              our code: running the models, scoring, the Phase I analyses (aivis/phase1/)
 notebooks/          01 first look at data and models, 02 Phase I tables, 03 listening check
 results/phase1/     slide figures (aivis/phase1/slidefigs.py)
-aivis/phase2/       Phase II: drift fix and threshold rule (Pair A)
+aivis/phase2/       Phase II: the explanation tests (python -m aivis.phase2.run_all, lecture.py, cue.py, train_band.py,
+                    deck.py for the slide figures) and Pair A's drift fix and threshold rule (drift_*.py, shift_max_dev.py,
+                    label_free_threshold_rule.py, run as scripts)
 results/phase2/     Phase II tables (csvs/) and the figures of suppl.md (suppl/)
 suppl.md            further Phase II results that did not fit into the talk
 ai-interactions/    record of the AI-aided pair's GenAI use, preregistration.md (every test, written before the run)
-config/ scripts/    pinned versions and the setup script
+config/ scripts/    pinned versions, the setup script and the Phase II server runs (scripts/phase2_runs.sh)
 ```
 
 Midpoint files: [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md),
