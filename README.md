@@ -193,6 +193,19 @@ implemented and run by Matthias Nagl with Claude on the CP servers across both p
 | 14 | Label audit: 344 fin downsweep labels copied from 2014 to 2015, 1 in 8 D labels (W77) | Q3, Pair B | `aivis/phase2/thraudit.py` | `python -m aivis.phase2.thraudit copies` | slide 9 (`python -m aivis.phase2.deck copies`) |
 | 15 | A louder context, not other calls, holds a call down (W33, W34) | Pair B | `aivis/phase2/context.py` | `python -m aivis.phase2.context all` | suppl 7 (`python -m aivis.phase2.figures --only 14c`) |
 
+**Supporting Phase II investigations & interactive explorer**
+
+| scope, owner | focus & preregistered tests | code | documented / run |
+|---|---|---|---|
+| Q3, Pair B | Missed-call & false-alarm follow-ups (W13, W24–W27, W40–W45): SHAP baseline for the surrogate tree (`xai.py`), SNR vs. shared misses (`faint.py`), linear-probe readout gap & kNN training neighbours (`readout.py`, `neighbours.py`), and false-alarm UMAP/k-means atlas (`atlas.py`) | `aivis/phase2/xai.py`, `aivis/phase2/faint.py`, `aivis/phase2/readout.py`, `aivis/phase2/neighbours.py`, `aivis/phase2/atlas.py` | [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) |
+| Context, Pair B | Context-level & normalisation follow-ups (W35–W39): frozen normalisation, pulse-train suppression, and real-recording context level (extends Row 15 `context.py`) | `aivis/phase2/norm.py`, `aivis/phase2/level.py` | [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) |
+| Q1/Q2, Pair A | Chorus origin/emergence (`shortcut.py`, W58–W62), test-time flattening & DC-offset checks (`fix.py`, W63, W69–W73), training Z-call pitch (`pitch.py`, W21), and Abhirup's shared decoder sweep imported by Pair A's scripts (`decode_sweep.py`) | `aivis/phase2/shortcut.py`, `aivis/phase2/fix.py`, `aivis/phase2/pitch.py`, `aivis/phase2/decode_sweep.py` | [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) |
+| Shared | Interactive HTML event explorer: self-contained browser view with spectrogram, RISE/IG evidence maps, and score tracks across all three models | `aivis/phase2/explorer.py` | `python -m aivis.phase2.explorer` |
+
+Shared Phase II probing and pipeline infrastructure under `aivis/phase2/`: `adapters.py`, `events.py`, `evidence.py`,
+`attribution.py`, `masking.py`, `represent.py`, `span.py`, `specific.py`, `epochs.py`, `weights.py`, `lstm.py`,
+`check.py`, `synthetic.py`, and `run_all.py` (alongside `common.py`, `dynamics.py`, and `animate.py`).
+
 `python -m aivis.phase2.run_all --device cuda` runs most Phase II steps in order (`--test`: the same on a small
 synthetic data tree, CPU only). `cue`, `train_band`, `shortcut`, `fix`, `thraudit`, `gallery`, the figure scripts and
 Abhirup's scripts run on their own as listed. `scripts/phase2_runs.sh` is how we ran Phase II on the CP servers.
