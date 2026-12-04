@@ -191,8 +191,6 @@ questions and on plain-language text for an audience.
 6. Ask for several options and choose yourself, for analyses and for figures.
 7. Write audience-facing text yourself, or rewrite the AI's draft in plain words.
 
-> `[ACTION REQUIRED: Klaus]` — add any reflection notes from your side (e.g. Phase II Q3 review / slide editing) before 09.12.
-
 ## Pair A, Phase II (Abhirup Mitra, Gaurav Parajuli)
 
 > `[ACTION REQUIRED: Abhirup & Gaurav]` — replace this block with your own Phase II reflection before 09.12: which AI

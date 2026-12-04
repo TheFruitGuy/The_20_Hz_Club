@@ -10,8 +10,8 @@ when it misses a call (Q3, from the calls all models miss). Pair A (Abhirup Mitr
 and Pair B was formally human-only. In practice, the strict separation of Phase I blurred when Matthias implemented and
 ran the shared Phase II XAI code across both pairs' questions with Claude (Anthropic), in chat and as a coding agent
 with access to the repo and the CP servers, so heavy multi-seed runs stayed reproducible in one codebase. This record
-therefore logs Matthias's shared-pipeline / Pair B interactions below and leaves explicit `[ACTION REQUIRED]` slots for
-Klaus and Pair A to add their own notes.
+therefore logs Pair B's shared-pipeline interactions below and leaves an explicit `[ACTION REQUIRED]` slot for Pair A
+to add their own notes.
 
 Each entry: what we asked for, what the AI produced, and what we decided or caught. Prompts are shortened to what we
 asked for.
@@ -136,8 +136,6 @@ asked for.
 - Repeating a result on all five seeds before it goes on a slide (W84).
 - Looking at the data ourselves for label questions: the AI measured, we traced the copies and asked the organisers.
 - Drawing every slide and supplementary figure from the tables in code, so it can be drawn again and checked.
-
-> `[ACTION REQUIRED: Klaus]` — add any Phase II notes, review catches, or comments from your side here before 09.12.
 
 ---
 
