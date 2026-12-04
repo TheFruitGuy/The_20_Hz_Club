@@ -28,6 +28,7 @@ from . import slides as sl
 plt = sl.plt
 TEAL, ORANGE, GREY, INK = "#026E97", "#E8702A", "#5B6770", "#1F2327"
 ZOOM = INK          # the zoomed region on slide 4 (dashed), apart from the three call-type colours
+BOX_LW, PITCH_LW = 3.2, 2.8   # slide 4: label boxes and the dashed pitch line, thick enough to read on a small screen
 
 
 def put(fig, name: str, dpi: int = 240) -> None:
@@ -457,6 +458,11 @@ def bridge() -> None:
     common.say("deck", "bridge")
 
 
+def do_halo(lw: float):
+    from .deck_options import halo
+    return halo(lw)
+
+
 def probes(wav: str, t0: float, call=(24.0, 30.0), burst_at: float = 8.0, edge_s: float = 24.0, out: str = "probes",
            zoom=None, edge_at: float = 20.0) -> None:
     """One real minute with a Z-call and the four Phase I probe changes applied to it (illustration, 14 to 34 Hz).
@@ -517,7 +523,7 @@ def probes(wav: str, t0: float, call=(24.0, 30.0), burst_at: float = 8.0, edge_s
             s.set_visible(True)
             s.set_color("#C9CED3")
             s.set_linewidth(1.2)
-        ax.axhline(pk, color=TEAL, lw=1.6, ls=(0, (5, 4)), zorder=3)
+        ax.axhline(pk, color=TEAL, lw=PITCH_LW, ls=(0, (5, 4)), zorder=3, path_effects=do_halo(4.5))
         if zoom is not None:
             ax.set_xlim(*zoom)
         if kind == "edge" and zoom is None:
@@ -543,28 +549,33 @@ def _probe_context(zoom):
     w = (R - L) / (5 + 4 * gap)
     axes = [fig.add_axes([L + i * w * (1 + gap), 0.52, w, 0.38]) for i in range(5)]
     low = fig.add_axes([L, 0.075, R - L, 0.29])
-    do.show_spec(low, fr, tt, P, 14, 100)
+    band = (fr >= 14) & (fr <= 100)   # contrast from 14 to 100 Hz as before; shown from 10 Hz so no box bottom is cut off
+    do.show_spec(low, fr, tt, P, 10, 100, lim=np.percentile(P[band], (35, 99.6)))
     for r in lab.itertuples():
         a0, a1, f0, f1 = do.shown_box(r)
-        low.add_patch(Rectangle((a0, f0), a1 - a0, f1 - f0, fill=False, ec=do.CLS_COL[r.cls], lw=1.6,
-                                path_effects=do.halo(3.0), zorder=4))
+        low.add_patch(Rectangle((a0, f0), a1 - a0, f1 - f0, fill=False, ec=do.CLS_COL[r.cls], lw=BOX_LW,
+                                path_effects=do.halo(BOX_LW + 3.0), zorder=4))
     a, b = zoom
-    low.add_patch(Rectangle((a, 14.3), b - a, 19.7, fill=False, edgecolor=ZOOM, lw=3.0, ls=(0, (5, 3)), zorder=6,
-                            path_effects=do.halo(5.5)))
+    # the dashed box marks the zoomed region (a to b s, 14 to 34 Hz) with a margin, so it does not lie on top of the
+    # label boxes' edges (the Z-call box starts at 2.6 s and 14.6 Hz, the fin pulse boxes reach down to 13.2 Hz and to
+    # 34.8 s)
+    x0, x1, y0, y1 = a - 0.7, b + 1.2, 11.2, 34.8
+    low.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=ZOOM, lw=4.0, ls=(0, (5, 3)), zorder=6,
+                            path_effects=do.halo(7.5)))
     ticks = [t for t in (10, 20, 30, 40, 50) if a < t < b]
     for ax in axes:
         ax.set_xticks(ticks, [f"{t} s" for t in ticks], fontsize=15, color=sl.GREY)
         ax.tick_params(axis="x", length=4, color="#C9CED3", pad=3)
-    ox, oy = (a + b) / 2, 34.0
+    ox, oy = (x0 + x1) / 2, y1
     o = low.transData.transform((ox, oy))
     top = low.transData.transform((0, 100.0))[1]
     for ax in axes:
         q = (ax.get_position().x0 + ax.get_position().width / 2, 0.52 - 0.055)
         p = fig.transFigure.transform(q)
         ix = low.transData.inverted().transform((o[0] + (p[0] - o[0]) * (top - o[1]) / (p[1] - o[1]), top))[0]
-        low.plot([ox, ix], [oy, 100.0], color=ZOOM, lw=1.6, alpha=0.7, zorder=3.5, clip_on=False)
+        low.plot([ox, ix], [oy, 100.0], color=ZOOM, lw=2.2, alpha=0.7, zorder=3.5, clip_on=False)
         fig.add_artist(ConnectionPatch(xyA=(ix, 100.0), coordsA=low.transData, xyB=q, coordsB="figure fraction",
-                                       color=ZOOM, lw=2.0, zorder=7))
+                                       color=ZOOM, lw=2.6, zorder=7))
     low.set_xticks(range(0, 61, 10), [f"{t} s" for t in range(0, 61, 10)], fontsize=15, color=sl.GREY)
     low.get_xticklabels()[0].set_ha("left")
     low.get_xticklabels()[-1].set_ha("right")
