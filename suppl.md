@@ -1,11 +1,13 @@
 # Supplementary results (Phase II)
 
-Results that did not fit into the 10-minute talk. In Phase II the pairs switched roles: Pair A — Abhirup Mitra and
-Gaurav Parajuli (AI-aided) — led Q1 (what makes a model say whale), Q2 (what context it uses), and the drift-mitigation
-and threshold-calibration analyses; Pair B — Matthias Nagl and Klaus Lex (human-led) — led Q3 (why the models miss
-calls), domain hypotheses, and the manual label audit, using shared pipeline tooling where needed to run the common
-server jobs. Hypotheses were written down before each test. The models are the task's YOLO baseline, Whale-VAD (2025
-system) and NAVE (2026 system), all scored on the three held-out dev sites (casey2017, kerguelen2014, kerguelen2015).
+Results that did not fit into the 10-minute talk. For Phase II the pairs switched formal roles (matching the v5 slides):
+**Pair A** — Abhirup Mitra (`k12137014`) and Gaurav Parajuli (`K12455655`), formally AI-aided — owned Q1 (what makes a
+model say whale), Q2 (what context it uses), and the drift fix and threshold rule; **Pair B** — Matthias Nagl
+(`k01126326`) and Klaus Lex (`k01027570`), formally human-only — owned Q3 (why the models miss calls) and the
+context-level ablation. In practice, Matthias implemented and ran the shared Phase II XAI code on the CP servers with
+Claude across both pairs' questions (everything except Pair A's standalone drift and threshold-rule scripts); every
+test was pre-registered before running. The models are the task's YOLO baseline, Whale-VAD (2025 system) and NAVE
+(2026 system), all scored on the three held-out dev sites (casey2017, kerguelen2014, kerguelen2015).
 
 ## 1. The Z-call neuron fires on D-calls in the chorus · Pair A · feature visualisation, top examples
 
@@ -76,8 +78,9 @@ of 0.035), recovers 60 % of the fin pulse and 56 % of the D precision loss, adds
 ![Per-seed macro F1 with the label-free detection-rate threshold rule: gains in all five seeds for BMABZ only, losses in all five seeds for all three classes](results/phase2/suppl/threshold_rule.png)
 
 For a held-out site, the threshold is set so that its detections per hour match those of the two tuning sites at
-their best threshold; no labels of the new site are needed. Mean over the five NAVE seeds, leave one site out (figure
-drawn from Pair A's `results/phase2/csvs/threshold_rule_macro_b.csv` via `python -m aivis.phase2.deck_options threshold_rule`):
+their best threshold; no labels of the new site are needed. Mean over the five NAVE seeds, leave one site out (dot plot
+drawn from Pair A's `results/phase2/csvs/threshold_rule_macro_b.csv` by Matthias's figure script,
+`python -m aivis.phase2.deck_options threshold_rule`):
 
 | class | labelled thresholds of the other sites | rule without labels | seeds better |
 |---|---|---|---|

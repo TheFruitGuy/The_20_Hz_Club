@@ -4,14 +4,16 @@ Group project for JKU 364.036 AI and Visualization, WS 2026.
 
 ## Team
 
-| name | student id | pair | Phase I | Phase II |
+| name | student id | pair | Phase I | Phase II (formal role) |
 |---|---|---|---|---|
-| Matthias Nagl | k01126326 | Pair B | AI-aided | human-only / human-led |
-| Klaus Lex | k01027570 | Pair B | AI-aided | human-only / human-led |
+| Matthias Nagl | k01126326 | Pair B | AI-aided | human-only |
+| Klaus Lex | k01027570 | Pair B | AI-aided | human-only |
 | Abhirup Mitra | k12137014 | Pair A | human-only | AI-aided |
 | Gaurav Parajuli | K12455655 | Pair A | human-only | AI-aided |
 
-The pairs switched roles for Phase II: Pair A took the AI-aided role (Q1, Q2, and the drift-mitigation and threshold-calibration experiments) and Pair B moved to the human-only / human-led role (Q3 missed-call diagnosis, domain hypotheses, and manual label verification, using shared pipeline scripts only where needed to run the common server jobs; see [Phase II](#phase-ii)).
+The pairs switched formal roles for Phase II (matching the v5 slides). The strict human-only separation held in
+Phase I, but blurred in Phase II when Matthias used Claude on the CP servers to scale heavy shared XAI experiments
+across both pairs' questions (see [Phase II](#phase-ii) and [`ai_reflection_final.md`](ai_reflection_final.md)).
 
 ## Project
 
@@ -58,18 +60,18 @@ AI-aided pair:
 
 ## Phase II
 
-In Phase II the pairs switched roles. Pair A (Abhirup Mitra, Gaurav Parajuli) worked as the **AI-aided pair**, using
-AI to scale the Q1 and Q2 XAI analyses (ICE curves, feature visualisation, saliency maps, SpRAy, TCAV, UMAP, and
-five-seed chorus-band retraining) as well as the test-time drift fix (`shift+max`, DC-offset mean removal) and
-label-free threshold calibration. Pair B (Matthias Nagl, Klaus Lex) worked in the **human-only / human-led role**,
-driving Q3 (missed-call diagnosis), domain hypotheses, pre-registration criteria, manual tracing of the 344 copied
-2014 → 2015 labels (confirmed with the organisers), and plain-language revision of the slides and figures. Shared
-pipeline code and server runs (`aivis/phase2/`, `scripts/phase2_runs.sh`) were executed centrally on the CP servers so
-all multi-seed tables and figures stay reproducible in one repository. Every test is pre-registered in
-[`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) (W rows), and further results are in
-[`suppl.md`](suppl.md).
+For Phase II the pairs switched formal roles: **Pair A** (Abhirup Mitra, Gaurav Parajuli — formally AI-aided) owned Q1,
+Q2, and the test-time drift fix and threshold rule, while **Pair B** (Matthias Nagl, Klaus Lex — formally human-only)
+owned Q3 (missed-call diagnosis and label audit). In practice, the strict Phase I separation blurred when Matthias
+implemented and ran the shared Phase II XAI code (`aivis/phase2/`: ICE, neurons, saliency, band removal, five-seed
+retraining, saliency on misses, surrogate tree, label audit, event explorer, and slide figures — everything except
+Pair A's standalone drift fix and threshold-rule scripts) with Claude on the CP servers so all multi-seed runs stayed
+reproducible in one repository. Every test is pre-registered before its run in
+[`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) (W rows; 83 tests, `W0` to `W84` excluding
+two illustrations), the 344 copied 2014 → 2015 labels were traced by hand and confirmed with the BioDCASE organisers,
+and further results are in [`suppl.md`](suppl.md).
 
-### Pair A (Abhirup Mitra, Gaurav Parajuli; AI-aided): what makes a model say whale (Q1), and what context it uses (Q2)
+### Pair A (Abhirup Mitra, Gaurav Parajuli — formally AI-aided in Phase II): what makes a model say whale (Q1), and what context it uses (Q2)
 
 - ICE curves: blue whale calls are lost within 1 Hz below the training pitch. NAVE finds 36 of 40 probe calls as
   recorded and 3 one hertz lower (Whale-VAD 34 and 1, YOLO 25 and 2).
@@ -93,11 +95,11 @@ We tested how NAVE copes with the Z-call pitch drift. We shifted the dev audio d
 | shifted down 0.5 Hz, shift+max | 0.59 | 0.52 | 0.46 |
 
 - Shift+max costs nothing without drift (macro B +0.003).
-- The 0.59 is an upper bound, because the maximum contains the undrifted audio. With the shifts applied to the drifted audio instead (seed 666), recall goes 0.27 → 0.56 at −0.5 Hz and 0.09 → 0.55 at −0.75 Hz, a drift that is not in the shift set. In four more seeds (registered as W84) it helps less: 0.24 → 0.49 and 0.08 → 0.48 on average, and our expected recall of at least 0.50 held only in seed 42.
+- The 0.59 is an upper bound, because the maximum contains the undrifted audio. With the shifts applied to the drifted audio instead (seed 666, rerun with the same scripts on 04.12.2026), recall goes 0.27 → 0.56 (0.274 → 0.561) at −0.5 Hz and 0.09 → 0.55 (0.090 → 0.551) at −0.75 Hz, a drift that is not in the shift set. In the four other seeds (registered as W84) it helps less: 0.24 → 0.49 and 0.08 → 0.48 on average (mean of all five seeds: 0.24 → 0.51 and 0.08 → 0.49), and our expected recall of at least 0.50 held only in seed 42 among the four new seeds.
 - The shift adds false alarms: its DC offset becomes a slow wobble that D and BP react to. Removing the file mean before shifting brings BP F1 back to its undrifted value (seed 666).
 - A label-free threshold rule, which sets a site's threshold so that its detections per hour match the other sites, raises BMABZ F1 from 0.519 to 0.594 and macro B from 0.501 to 0.526 (+0.025, all five seeds), mostly at kerguelen2014. It only works for BMABZ: applied to all three classes, macro B falls to 0.454 (worse in all five seeds), mainly because BP F1 drops from 0.518 to 0.327 (D from 0.435 to 0.410). The rule assumes a similar call rate at every site. That holds for BMABZ (labels per hour differ by 1.7 times between the three sites) but not for BP (12 times). It is tested on three site-years, two of them at the same place, so it is exploratory.
 
-### Pair B (Matthias Nagl, Klaus Lex; human-led): why the models miss calls (Q3)
+### Pair B (Matthias Nagl, Klaus Lex — formally human-only in Phase II): why the models miss calls (Q3)
 
 - Saliency maps on missed D-calls: all three models look at the call. Over 50 missed and 50 found calls of the same
   loudness, NAVE's focus on the label box is no lower (7.5 against 6.2 times).
@@ -131,12 +133,14 @@ Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NH
 
 ## Code map
 
-Where the code behind each finding is, whose finding it is, how to run it again and where it is shown. Pair A is
-Abhirup Mitra and Gaurav Parajuli (human-only in Phase I, AI-aided in Phase II), Pair B is Matthias Nagl and Klaus Lex
-(AI-aided in Phase I, human-only / human-led in Phase II, see [Phase II](#phase-ii)). "Slide" means the final
-presentation, "suppl" a section of [`suppl.md`](suppl.md). Test ids (S6, W48, ...) refer to
-[`ai-interactions/preregistration.md`](ai-interactions/preregistration.md), whose rows also name the module of every
-test that is not listed here. Commands run from the repo root after the [setup](#setup); all files stay where they are.
+Where the code behind each finding is, which pair owned the question, how to run it again and where it is shown.
+**Pair A** is Abhirup Mitra (`k12137014`) and Gaurav Parajuli (`K12455655`) — human-only in Phase I, formally AI-aided
+in Phase II. **Pair B** is Matthias Nagl (`k01126326`) and Klaus Lex (`k01027570`) — AI-aided in Phase I, formally
+human-only in Phase II (with Matthias running shared Phase II XAI code across both pairs' questions on the CP servers,
+see [Phase II](#phase-ii)). "Slide" means the final v5 presentation, "suppl" a section of [`suppl.md`](suppl.md). Test
+ids (S6, W48, ...) refer to [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md), whose rows also
+name the module of every test that is not listed here. Commands run from the repo root after the [setup](#setup); all
+files stay where they are.
 
 **Shared**
 
@@ -149,8 +153,8 @@ test that is not listed here. Commands run from the repo root after the [setup](
 
 | # | finding | pair | code | command | shown in |
 |---|---|---|---|---|---|
-| 1 | The five NAVE seeds miss the same calls (27 % of the blue whale calls missed by all five, 0.9 % expected) | A, human-only | Pair A's seed-agreement script: `aivis/phase2/seed_agreement.py`; Pair B's follow-up on all classes: `aivis/phase1/seed_agree.py` | `python aivis/phase2/seed_agreement.py`, `python -m aivis.phase1.seed_agree` | midpoint slides (`python -m aivis.phase1.slidefigs seed_misses`) |
-| 2 | NAVE listens in a narrow pitch band and the Z-calls got lower over the years: 19 instead of 55 of 100 calls at the 2019/20 pitch, 2.5 times the detections with the 2019/20 audio shifted up | A, human-only | Reproducible F1/F2 tests and Z-call pitch per year: `aivis/phase1/followups.py`, `aivis/phase1/reportfigs.py` (extended by Pair A's drift scripts in `aivis/phase2/shift_max_dev.py` and `aivis/phase2/drift_recovery.py`) | `python -m aivis.phase1.followups all`, `python -m aivis.phase1.reportfigs` | slide 5 (`python -m aivis.phase2.deck_options pitch`) |
+| 1 | The five NAVE seeds miss the same calls (27 % of the blue whale calls missed by all five, 0.9 % expected) | Pair A, human-only | `[ACTION REQUIRED: Abhirup & Gaurav — add Phase I seed-miss script/notebook]`; Pair B's follow-up on all classes: `aivis/phase1/seed_agree.py` (see also Pair A's Phase II script `aivis/phase2/seed_agreement.py`) | `python -m aivis.phase1.seed_agree` | midpoint slides (`python -m aivis.phase1.slidefigs seed_misses`) |
+| 2 | NAVE listens in a narrow pitch band and the Z-calls got lower over the years: 19 instead of 55 of 100 calls at the 2019/20 pitch, 2.5 times the detections with the 2019/20 audio shifted up | Pair A, human-only | `[ACTION REQUIRED: Abhirup & Gaurav — add Phase I pitch-drift script/notebook]`; Pair B's tests (F1, F2) and Z-call pitch per year: `aivis/phase1/followups.py`, `aivis/phase1/reportfigs.py` | `python -m aivis.phase1.followups all`, `python -m aivis.phase1.reportfigs` | slide 5 (`python -m aivis.phase2.deck_options pitch`) |
 | 3 | Synthetic probes: the same call 1 Hz lower, 20 dB louder, with a loud burst 20 s away, at the edge of the model's window | B, AI-aided | `aivis/phase1/probes.py` | `python -m aivis.phase1.probes make`, then `run` and `collect` | slide 4 (`python -m aivis.phase2.deck v3`) |
 | 4 | A loud burst anywhere in NAVE's 60 s window costs about a third of the calls it finds (−31 %), in every seed (S6) | B, AI-aided | `aivis/phase1/probes.py`, `aivis/phase1/seeds.py` | `python -m aivis.phase1.seeds run`, then `report` | slide 5 |
 | 5 | Loudness: at +20 dB Whale-VAD gives more than twice the false alarms, NAVE finds fewer calls, YOLO hardly changes (S5, L4, M1 to M4) | B, AI-aided | `aivis/phase1/probes.py`, `aivis/phase1/extra.py`, `aivis/phase1/ablate.py` | `python -m aivis.phase1.extra level`, `python -m aivis.phase1.ablate report` | slide 4 (spoken), midpoint slides (`python -m aivis.phase1.slidefigs loudness`) |
@@ -164,29 +168,30 @@ test that is not listed here. Commands run from the repo root after the [setup](
 
 All of Phase I in one go: `python -m aivis.phase1.run_all`.
 
-**Phase II: what did the models learn?** Pair A (AI-aided) led Q1, Q2, and the drift-mitigation and
-threshold-calibration experiments (rows 1 to 11, including Pair A's standalone scripts in rows 4, 10 and 11); Pair B
-(human-led) led Q3, the missed-call diagnosis, domain hypotheses and manual label audit (rows 12 to 15). Shared XAI
-pipeline modules (`aivis/phase2/`) and multi-seed jobs were run centrally on the CP servers so all outputs stay
-reproducible in one repository.
+**Phase II: what did the models learn?** Question ownership matches the v5 slides: **Pair A** (formally AI-aided) owned
+Q1, Q2, and the drift fix / threshold rule (rows 1 to 11); **Pair B** (formally human-only) owned Q3 and the
+context-level ablation (rows 12 to 15). Rows 4, 10 and 11 are Abhirup Mitra's standalone scripts (set up for multi-seed
+W84 server runs in `aivis/phase2/drift/`); the shared XAI pipeline code behind rows 1 to 3, 5 to 9 and 12 to 15 (plus
+the interactive event explorer `aivis/phase2/explorer.py` and the `suppl 6` dot plot in `deck_options.py`) was
+implemented and run by Matthias Nagl with Claude on the CP servers across both pairs' questions.
 
-| # | finding | question, pair | code | command | shown in |
+| # | finding | question, owner | code | command | shown in |
 |---|---|---|---|---|---|
-| 1 | ICE curves: blue whale calls are lost within 1 Hz below the training pitch | Q1, A (AI-aided) | per-call scores of the Phase I shift probe (`aivis/phase1/probes.py`), curves in `aivis/phase2/deck.py` | `python -m aivis.phase1.probes collect`, `python -m aivis.phase2.deck v2` | slides 6 and 10 |
-| 2 | A plain tone at the training pitch is found as often as the real call (W26) | Q1, A (AI-aided) | `aivis/phase2/stimuli.py` | `python -m aivis.phase2.stimuli all` | slide 6 |
-| 3 | Feature visualisation: NAVE's Z-call neuron fires most on D-calls in the chorus (W46, W47) | Q1, A (AI-aided) | `aivis/phase2/neurons.py` | `python -m aivis.phase2.neurons all --device cuda` | suppl 1 (`python -m aivis.phase2.deck v2`) |
-| 4 | Drift fix at test time (shift+max): helps in all five seeds, but less than in seed 666 (W84) | Q1, A (AI-aided) | `aivis/phase2/drift_recovery.py`, `aivis/phase2/drift_dc_offset_chained_shift.py`, `aivis/phase2/shift_max_dev.py`; the same scripts set up for several seeds at once in `aivis/phase2/drift/` | `python aivis/phase2/drift/drift_recovery.py --seeds 0 --device cuda`, then `python aivis/phase2/drift/drift_dc_offset_chained_shift.py --seed 0 --pre mean --device cuda`, then `python aivis/phase2/drift/w84_check.py` | slide 6 (`python -m aivis.phase2.deck_options drift_fix`) |
-| 5 | Saliency: NAVE and Whale-VAD use the 26 Hz chorus to find D-calls; taking 24 to 28 Hz away lowers the D score, a 26 Hz tone alone raises it (W48) | Q2, A (AI-aided) | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture saliency --device cuda` | slides 7 and 10 (`python -m aivis.phase2.deck saliency`, `python -m aivis.phase2.deck_options example_chorus`) |
-| 6 | NAVE retrained without the chorus, five seeds: the flattened band became a shortcut (W67, W78); with the band transplanted, D F1 drops in every seed (W79), by how much depends on the site (W80 to W82) | Q2, A (AI-aided) | `aivis/phase2/train_band.py`, `aivis/phase2/cue.py` | `python -m aivis.phase2.train_band --seed 0 --mode transplant`, `python -m aivis.phase2.cue retrained --variant trans --device cuda`, `python -m aivis.phase2.cue artefact --device cuda`, `python -m aivis.phase2.cue sites` | slide 8 (`python -m aivis.phase2.deck retrain`) |
-| 7 | SpRAy: NAVE finds D-calls in two ways (W56) | Q2, A (AI-aided) | `aivis/phase2/gallery.py` | `python -m aivis.phase2.gallery spray --device cuda` | suppl 2 (`python -m aivis.phase2.deck strategies`) |
-| 8 | TCAV, a technique that did not work here (W49) | Q2, A (AI-aided) | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tcav --device cuda` | suppl 3 (`python -m aivis.phase2.slides --only 19`) |
-| 9 | UMAP per layer: the call types separate through the layers, D last (W52) | Q2, A (AI-aided) | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture depth` | suppl 4 (`python -m aivis.phase2.slides --only 22`) |
-| 10 | The DC offset behind the extra false alarms of the drift fix | A (AI-aided) | `aivis/phase2/drift_dc_offset_chained_shift.py` (`--pre mean`) | `python aivis/phase2/drift/w84_check.py --dc` | suppl 5 |
-| 11 | A threshold rule without labels | A (AI-aided) | `aivis/phase2/label_free_threshold_rule.py`, `aivis/phase2/threshold_transfer.py` | `python aivis/phase2/label_free_threshold_rule.py` | suppl 6 (`python -m aivis.phase2.deck_options threshold_rule`) |
-| 12 | Saliency on missed D-calls: all three models look at the call (W55) | Q3, B (human-led) | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture misses --device cuda` | slides 9 and 10 (`python -m aivis.phase2.deck misses`) |
-| 13 | Surrogate tree: the misses are mostly short labels, two thirds of them fin whale downsweeps (W50) | Q3, B (human-led) | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tree` | slide 9 |
-| 14 | Label audit: 344 fin downsweep labels copied from 2014 to 2015, 1 in 8 D labels (W77) | Q3, B (human-led) | `aivis/phase2/thraudit.py` | `python -m aivis.phase2.thraudit copies` | slide 9 (`python -m aivis.phase2.deck copies`) |
-| 15 | A louder context, not other calls, holds a call down (W33, W34) | B (human-led) | `aivis/phase2/context.py` | `python -m aivis.phase2.context all` | suppl 7 (`python -m aivis.phase2.figures --only 14c`) |
+| 1 | ICE curves: blue whale calls are lost within 1 Hz below the training pitch | Q1, Pair A | per-call scores of the Phase I shift probe (`aivis/phase1/probes.py`), curves in `aivis/phase2/deck.py` | `python -m aivis.phase1.probes collect`, `python -m aivis.phase2.deck v2` | slides 6 and 10 |
+| 2 | A plain tone at the training pitch is found as often as the real call (W26) | Q1, Pair A | `aivis/phase2/stimuli.py` | `python -m aivis.phase2.stimuli all` | slide 6 |
+| 3 | Feature visualisation: NAVE's Z-call neuron fires most on D-calls in the chorus (W46, W47) | Q1, Pair A | `aivis/phase2/neurons.py` | `python -m aivis.phase2.neurons all --device cuda` | suppl 1 (`python -m aivis.phase2.deck v2`) |
+| 4 | Drift fix at test time (shift+max): helps in all five seeds, but less than in seed 666 (W84) | Q1, Pair A | `aivis/phase2/drift_recovery.py`, `aivis/phase2/drift_dc_offset_chained_shift.py`, `aivis/phase2/shift_max_dev.py`; the same scripts set up for several seeds at once in `aivis/phase2/drift/` | `python aivis/phase2/drift/drift_recovery.py --seeds 0 --device cuda`, then `python aivis/phase2/drift/drift_dc_offset_chained_shift.py --seed 0 --pre mean --device cuda`, then `python aivis/phase2/drift/w84_check.py` | slide 6 (`python -m aivis.phase2.deck_options drift_fix`) |
+| 5 | Saliency: NAVE and Whale-VAD use the 26 Hz chorus to find D-calls; taking 24 to 28 Hz away lowers the D score, a 26 Hz tone alone raises it (W48) | Q2, Pair A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture saliency --device cuda` | slides 7 and 10 (`python -m aivis.phase2.deck saliency`, `python -m aivis.phase2.deck_options example_chorus`) |
+| 6 | NAVE retrained without the chorus, five seeds: the flattened band became a shortcut (W67, W78); with the band transplanted, D F1 drops in every seed (W79), by how much depends on the site (W80 to W82) | Q2, Pair A | `aivis/phase2/train_band.py`, `aivis/phase2/cue.py` | `python -m aivis.phase2.train_band --seed 0 --mode transplant`, `python -m aivis.phase2.cue retrained --variant trans --device cuda`, `python -m aivis.phase2.cue artefact --device cuda`, `python -m aivis.phase2.cue sites` | slide 8 (`python -m aivis.phase2.deck retrain`) |
+| 7 | SpRAy: NAVE finds D-calls in two ways (W56) | Q2, Pair A | `aivis/phase2/gallery.py` | `python -m aivis.phase2.gallery spray --device cuda` | suppl 2 (`python -m aivis.phase2.deck strategies`) |
+| 8 | TCAV, a technique that did not work here (W49) | Q2, Pair A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tcav --device cuda` | suppl 3 (`python -m aivis.phase2.slides --only 19`) |
+| 9 | UMAP per layer: the call types separate through the layers, D last (W52) | Q2, Pair A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture depth` | suppl 4 (`python -m aivis.phase2.slides --only 22`) |
+| 10 | The DC offset behind the extra false alarms of the drift fix | Pair A | `aivis/phase2/drift_dc_offset_chained_shift.py` (`--pre mean`) | `python aivis/phase2/drift/w84_check.py --dc` | suppl 5 |
+| 11 | A threshold rule without labels | Pair A | `aivis/phase2/label_free_threshold_rule.py`, `aivis/phase2/threshold_transfer.py` | `python aivis/phase2/label_free_threshold_rule.py` | suppl 6 (`python -m aivis.phase2.deck_options threshold_rule`) |
+| 12 | Saliency on missed D-calls: all three models look at the call (W55) | Q3, Pair B | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture misses --device cuda` | slides 9 and 10 (`python -m aivis.phase2.deck misses`) |
+| 13 | Surrogate tree: the misses are mostly short labels, two thirds of them fin whale downsweeps (W50) | Q3, Pair B | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tree` | slide 9 |
+| 14 | Label audit: 344 fin downsweep labels copied from 2014 to 2015, 1 in 8 D labels (W77) | Q3, Pair B | `aivis/phase2/thraudit.py` | `python -m aivis.phase2.thraudit copies` | slide 9 (`python -m aivis.phase2.deck copies`) |
+| 15 | A louder context, not other calls, holds a call down (W33, W34) | Pair B | `aivis/phase2/context.py` | `python -m aivis.phase2.context all` | suppl 7 (`python -m aivis.phase2.figures --only 14c`) |
 
 `python -m aivis.phase2.run_all --device cuda` runs most Phase II steps in order (`--test`: the same on a small
 synthetic data tree, CPU only). `cue`, `train_band`, `shortcut`, `fix`, `thraudit`, `gallery`, the figure scripts and
