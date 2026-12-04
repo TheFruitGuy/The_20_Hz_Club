@@ -24,7 +24,7 @@ The pairs switched roles for Phase II, and both pairs then used AI (see [Phase I
   new sites from 2019/20, no public labels), both from Zenodo.
 - **Phase I question:** how do the three detectors behave beyond one leaderboard score? Which calls do
   they miss, how do they react to pitch, loudness and faint calls, and how far can we trust the labels?
-- **Phase II questions:** what in a call makes a model say whale (Q1), what around the call it uses (Q2), and where
+- **Phase II questions:** what in a call makes a model say whale (Q1), whether it uses more than the call itself (Q2), and where
   it looks when it misses a call (Q3).
 
 ## Phase I results
