@@ -1,0 +1,97 @@
+# Supplementary results (Phase II)
+
+Results that did not fit into the 10-minute talk. After switching roles, both pairs used AI (Claude) to implement
+and run these analyses; the hypotheses were written down before each test. Pair A: Abhirup Mitra and Gaurav
+Parajuli (Q1, what makes a model say whale, and Q2, what context it uses). Pair B: Matthias Nagl and Klaus Lex (Q3,
+why the models miss calls). The models are the task's YOLO baseline, Whale-VAD (2025 system) and NAVE (2026 system),
+all scored on the three held-out dev sites (casey2017, kerguelen2014, kerguelen2015).
+
+## 1. Single neurons: the Z-call neuron fires on D-calls in the chorus (Pair A, AI-assisted)
+
+![One NAVE neuron per call type: the optimised input on the left, its nine top real snippets on the right](results/phase2/suppl/neurons.png)
+
+Feature visualisation (activation maximisation): starting from real background noise, the input was changed until one
+neuron fires as strongly as possible. Next to it are the nine real dev snippets the neuron fires on most (blue frame:
+a call of the neuron's own type, grey: anything else; orange: where it fires most, within its call type's band).
+
+- The D-call neuron dreams falling sweeps, and 9 of its 9 top snippets are D-calls. The fin pulse neuron: 8 of 9.
+- The Z-call neuron dreams a clean line at 26 Hz, the Z-call tone, but only 1 of its 9 top snippets is a Z-call; 6
+  are D-calls and fin downsweeps. What all nine share is the 26 Hz band of the Z chorus at the bottom.
+- The 26 Hz tone appears in all 12 optimised inputs, also when the target is D or fin (11 to 13 dB above the
+  neighbouring frequencies for D). This led to Q2: does the chorus band help with other calls?
+
+One channel of the released NAVE seed; an illustration, the test of Q2 is in the talk (band removal and retraining).
+
+## 2. NAVE finds D-calls in two ways (Pair A, AI-assisted)
+
+![SpRAy map of 300 D-calls found by NAVE: one group explained through the call, one through the chorus](results/phase2/suppl/spray_d_strategies.png)
+
+Spectral relevance analysis (SpRAy): the saliency maps of 300 D-calls NAVE found, clustered. Each dot is one call.
+
+- In 58 % of the calls NAVE's D score reacts most to the 26 Hz band of the Z chorus next to the call (orange), in
+  42 % to the downsweep itself (blue): a Clever-Hans strategy in the sense of Lapuschkin et al.
+- Whale-VAD uses the chorus for a quarter of its D-calls (one of five groups); YOLO's six groups all sit on or next
+  to the call, none at 26 Hz.
+- The chorus group depends on the site: 78 % of the casey2017 calls, 33 % of kerguelen2015.
+
+## 3. A technique that did not work: TCAV (Pair A, AI-assisted)
+
+![TCAV scores of four sound concepts for every NAVE block and Whale-VAD layer](results/phase2/suppl/tcav.png)
+
+Testing with concept activation vectors, with four concepts (26 Hz tone, downsweep, pulse train, 102 Hz tone).
+
+- For NAVE every whale-band concept pushes every output up (TCAV 1.00 at block 4), and random directions already
+  scatter between 0 and 1, so nothing is significant. The first run had to be fixed, because NAVE's 95 constant
+  block 4 channels decided the concept fit.
+- Whale-VAD's last layer is selective: each output's own concept scores 1.00, the others 0.00 to 0.20, and its D
+  output points away from the 26 Hz tone (0.00).
+
+So TCAV could not answer Q2 for NAVE; saliency maps, band removal and retraining did.
+
+## 4. Call types separate through the layers, D last (Pair A, AI-assisted)
+
+![UMAP of the dev items at each depth of NAVE, Whale-VAD and YOLO, coloured by call type](results/phase2/suppl/layers_umap.png)
+
+Projections of the same dev items at each depth, with the silhouette of the three call types (1 = fully apart).
+
+- In NAVE the call types move apart from the stem (0.12) to block 4 (0.51); D-calls are the most mixed type at
+  blocks 1 and 2 and only separate at block 4.
+- In Whale-VAD the separation stays low (0.28 at the end), and its D-calls stay mixed with the rest, which fits its
+  low D recall.
+
+## 5. The DC offset behind the extra false alarms of the drift fix (Pair A, AI-assisted)
+
+The single-sideband shift that simulates the drift (and the shift+max fix) turns the recordings' DC offset into a
+slow oscillation that the D and fin outputs react to. Removing the file mean (or a 2 Hz high-pass) before the 0.5 Hz
+shift brings fin pulse F1 back to its undrifted value (0.527 against 0.530), recovers about two thirds of the fin
+pulse precision loss and 60 % of the D precision loss, and adds 0.017 macro F1. D keeps a gap (F1 0.444 against
+0.472). Seed 666; the other seeds are running.
+
+## 6. A threshold rule without labels (Pair A, AI-assisted)
+
+For a held-out site, the threshold is set so that its detections per hour match those of the two tuning sites at
+their best threshold; no labels of the new site are needed. Mean over the five NAVE seeds, leave one site out:
+
+| class | labelled thresholds of the other sites | rule without labels | seeds better |
+|---|---|---|---|
+| Z/A/B (blue whale) | 0.519 | 0.594 | 5 of 5 |
+| D | 0.435 | 0.410 | 1 of 5 |
+| fin pulses | 0.518 | 0.327 | 0 of 5 |
+
+Applied to the blue whale class only, macro F1 rises from 0.501 to 0.526 on all five seeds; applied to all three
+classes it falls to 0.454. The rule assumes a similar call rate at every site, which holds for blue whale calls
+(labels per hour differ by a factor of 1.7 between the dev sites) but not for fin pulses (a factor of 12). Three
+site-years, two of them at the same place, so this is exploratory; not tested on 2019/20.
+
+## 7. Louder context, not other calls, holds a call down (Pair B, AI-assisted)
+
+![Detection of a faint call with neighbouring calls, and the retention of hits when the context gets louder or quieter](results/phase2/suppl/context_level.png)
+
+- With everything more than 1 s from a call made 10 dB louder and the call untouched, the models keep 41 % (NAVE),
+  60 % (Whale-VAD) and 23 % (YOLO) of their score; at +20 dB almost nothing. A quieter context changes little.
+- Two calls of the same type before and after a faint call never raise its detection (at most +0.02).
+- With the context of the calls that all three models miss replaced by call-free background, 16 of 49 gain more
+  than 0.1 in NAVE's score and 11 cross its threshold, most of them fin pulses in trains.
+
+So it is the level of the surrounding audio, not its content, that matters: a loud stretch around a call can push it
+under the threshold, which adds to faintness as a reason for the calls every model misses.

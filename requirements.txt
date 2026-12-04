@@ -20,3 +20,4 @@ ipywidgets
 anywidget
 ipykernel
 sebbs==1.0.2     # change-point sound event bounding boxes (aivis.phase1.decode)
+umap-learn      # Phase II projections (aivis.phase2.represent falls back to t-SNE without it)
