@@ -2,8 +2,8 @@
 
     python -m aivis.phase2.deck_options             all of them
     python -m aivis.phase2.deck_options <name>      one of: minute, calltypes, models, fail, pitch, loudness, cue,
-                                                    retrain, summary, and for deck v3 (the example window EXAMPLE)
-                                                    example_task, example_video, example_video_gs,
+                                                    retrain, summary, threshold_rule, and for deck v3 (the example
+                                                    window EXAMPLE) example_task, example_video, example_video_gs,
                                                     example_chorus, models_v3
 
 Needs the Phase I tables labels_wide_loso, label_outcomes_loso, event_outcomes_loso, probe_results and
@@ -861,10 +861,91 @@ def drift_fix(W: int = 1210, H: int = 183):
     put(fig, "drift_fix")
 
 
+def threshold_rule() -> None:
+    """Per-seed macro F1 dot plot for suppl.md section 6, drawn directly from results/phase2/csvs/threshold_rule_macro_b.csv.
+    Shows that matching the held-out site's detection rate helps in all five seeds when applied to BMABZ only
+    (+0.014 to +0.037, mean +0.025) and hurts in all five seeds when applied to all three classes (-0.036 to -0.066,
+    mean -0.047)."""
+    from matplotlib.lines import Line2D
+    src = REPO / "results" / "phase2" / "csvs" / "threshold_rule_macro_b.csv"
+    df = pd.read_csv(src).set_index("seed")
+    cols = ["labelled", "rate rule on BMABZ only", "rate rule on all classes"]
+    P = df[cols].copy()
+    rows = list(P.index) + ["mean"]
+    P.loc["mean"] = P.mean()
+    look = {
+        "labelled": dict(color="#9AA3AA", s=240, zorder=3),
+        "rate rule on BMABZ only": dict(color=BLUE, s=240, zorder=4),
+        "rate rule on all classes": dict(facecolor="white", edgecolor=ORANGE, s=220, lw=2.8, zorder=4),
+    }
+    labels = {
+        "labelled": "labelled LOSO (baseline)",
+        "rate rule on BMABZ only": "BMABZ only",
+        "rate rule on all classes": "all three classes",
+    }
+    ys = [len(rows) - 1 - i + (-0.45 if r == "mean" else 0.0) for i, r in enumerate(rows)]
+    lo = float(P.min().min()) - 0.032
+    hi = float(P.max().max()) + 0.032
+    W, H = 1160, 490
+    fig = canvas(W, H)
+    fig.text(32 / W, 1 - 16 / H,
+             "Label-free detection-rate threshold rule per NAVE seed (leave-one-site-out)",
+             fontsize=M, color=INK, fontweight="bold", va="top", ha="left")
+    ax = box(fig, 156, 112, 974, 290)
+    for y, row in zip(ys, rows):
+        ax.plot([lo, hi], [y, y], color="#EEF0F2", lw=1.2, zorder=0)
+        base = float(P.loc[row, "labelled"])
+        bmabz = float(P.loc[row, "rate rule on BMABZ only"])
+        allc = float(P.loc[row, "rate rule on all classes"])
+        lw = 3.2 if row == "mean" else 1.8
+        ms = 22 if row == "mean" else 16
+        ax.annotate("", xy=(bmabz - 0.0032, y), xytext=(base + 0.0032, y),
+                    arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=lw, alpha=0.85,
+                                    mutation_scale=ms, shrinkA=0, shrinkB=0), zorder=2)
+        ax.annotate("", xy=(allc + 0.0032, y), xytext=(base - 0.0032, y),
+                    arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=lw, alpha=0.85,
+                                    mutation_scale=ms, shrinkA=0, shrinkB=0), zorder=2)
+        for col in cols:
+            ax.scatter(float(P.loc[row, col]), y, **look[col])
+        if row == "mean":
+            ax.text(bmabz + 0.0055, y, f"{bmabz - base:+.3f}".replace("-", "−"),
+                    va="center", ha="left", fontsize=M, fontweight="bold", color=BLUE)
+            ax.text(allc - 0.0055, y, f"{allc - base:+.3f}".replace("-", "−"),
+                    va="center", ha="right", fontsize=M, fontweight="bold", color=ORANGE)
+        else:
+            ax.text(bmabz + 0.0055, y, f"{bmabz - base:+.3f}".replace("-", "−"),
+                    va="center", ha="left", fontsize=S, color=BLUE)
+            ax.text(allc - 0.0055, y, f"{allc - base:+.3f}".replace("-", "−"),
+                    va="center", ha="right", fontsize=S, color=ORANGE)
+    ax.set_yticks(ys, [f"seed {r}" if r != "mean" else "mean" for r in rows])
+    for lab_ in ax.get_yticklabels():
+        lab_.set_color(INK)
+        if lab_.get_text() == "mean":
+            lab_.set_fontweight("bold")
+    ax.tick_params(axis="y", length=0, pad=12)
+    ax.tick_params(axis="x", length=4, color=RULE)
+    ax.set_xticks([0.42, 0.44, 0.46, 0.48, 0.50, 0.52, 0.54, 0.56])
+    ax.set_xlabel("macro F1 on the held-out dev sites (5 NAVE seeds)", labelpad=10)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(-1.05, len(rows) - 0.5)
+    ax.spines["left"].set_visible(False)
+    fig.legend(handles=[Line2D([], [], ls="", marker="o", ms=11, markeredgewidth=2.5,
+                               markerfacecolor=look[c].get("color", "white"),
+                               markeredgecolor=look[c].get("edgecolor", look[c].get("color")),
+                               label=labels[c]) for c in cols],
+               loc="upper left", bbox_to_anchor=(24 / W, 1 - 52 / H), fontsize=S, ncol=3,
+               handletextpad=0.35, columnspacing=1.8, borderaxespad=0)
+    dst = REPO / "results" / "phase2" / "suppl" / "threshold_rule.png"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(dst, dpi=2 * PX, facecolor="white", bbox_inches=None)
+    plt.close(fig)
+    print("deck_options threshold_rule ->", dst)
+
+
 FIGURES = {"minute": minute, "calltypes": calltypes, "models": models, "fail": fail, "pitch": pitch,
            "loudness": loudness, "cue": cue, "retrain": retrain, "summary": summary, "example_task": example_task,
            "example_video": example_video, "example_video_gs": example_video_gs, "example_chorus": example_chorus,
-           "models_v3": lambda: models("example", "_v3"), "drift_fix": drift_fix}
+           "models_v3": lambda: models("example", "_v3"), "drift_fix": drift_fix, "threshold_rule": threshold_rule}
 
 
 def main() -> None:
