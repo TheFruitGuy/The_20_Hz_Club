@@ -11,6 +11,9 @@ and checks each seed against the registration in ai-interactions/preregistration
 
     python aivis/phase2/drift/w84_check.py                  seeds 0 1 42 1337 (and 666 if its table is there)
     python aivis/phase2/drift/w84_check.py --seeds 0 1      some seeds
+    python aivis/phase2/drift/w84_check.py --dc             also the DC offset check (suppl.md section 5): D and BP
+                                                            precision and F1 and macro B at 0.5 Hz drift, raw and
+                                                            with the file mean removed, against no drift
 """
 from __future__ import annotations
 
@@ -67,10 +70,37 @@ def verdict(v: dict) -> tuple[str, list[str]]:
     return ("holds", []) if not why_not else ("neither", why_not)
 
 
+def dc(seeds: list[int]) -> None:
+    rows = []
+    for s in seeds:
+        f = OUT / f"tta_drift_checks_scores_seed{s}.csv"
+        if not f.exists():
+            continue
+        R = pd.read_csv(f, dtype={"grid": str})
+        R = R[R.grid.astype(float).round(4) == float(GRID)]
+        q = R.quantity.str.lower()
+        for name, system in (("no drift", "no drift plain"), ("0.5 Hz raw", "drift 0.5 Hz plain, raw"),
+                             ("0.5 Hz mean removed", "drift 0.5 Hz plain, mean removed")):
+            r = {"seed": s, "audio": name}
+            for k, col in (("p_bp", "P BP"), ("f1_bp", "F1 BP"), ("p_d", "P D"), ("f1_d", "F1 D"), ("macro_b", "macro B")):
+                m = R[(R.system == system) & (q == k)]
+                r[col] = round(float(m.estimate.iloc[0]), 3) if len(m) == 1 else None
+            rows.append(r)
+    if rows:
+        T = pd.DataFrame(rows)
+        print(f"\nDC offset check, dev sites joined, threshold step {GRID}\n")
+        print(T.to_string(index=False))
+        print("\nmean over seeds:")
+        print(T.drop(columns="seed").groupby("audio", sort=False).mean().round(3).to_string())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 42, 1337, 666])
+    ap.add_argument("--dc", action="store_true", help="also the DC offset check (suppl.md section 5)")
     a = ap.parse_args()
+    if a.dc:
+        dc(a.seeds)
     rows, notes = [], []
     for s in a.seeds:
         v = values(s)
