@@ -116,13 +116,79 @@ aivis/phase2/       Phase II: the explanation tests (python -m aivis.phase2.run_
                     label_free_threshold_rule.py, run as scripts)
 results/phase2/     Phase II tables (csvs/) and the figures of suppl.md (suppl/)
 suppl.md            further Phase II results that did not fit into the talk
-ai-interactions/    record of the AI-aided pair's GenAI use, preregistration.md (every test, written before the run)
+ai-interactions/    records of our GenAI use, Phase I (phase1.md) and Phase II (phase2.md), and preregistration.md
+                    (every test, written before the run)
 config/ scripts/    pinned versions, the setup script and the Phase II server runs (scripts/phase2_runs.sh)
 ```
 
-Midpoint files: [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md),
+Final reflection on GenAI use: [`ai_reflection_final.md`](ai_reflection_final.md). Midpoint files:
+[`ai_reflection_midpoint.md`](ai_reflection_midpoint.md),
 [`ai-interactions/`](ai-interactions/), [`team-info.json`](team-info.json), [`workload.json`](workload.json).
 Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
+
+## Code map
+
+Where the code behind each finding is, whose finding it is, how to run it again and where it is shown. Pair A is
+Abhirup Mitra and Gaurav Parajuli (human-only in Phase I, AI-aided in Phase II), Pair B is Matthias Nagl and Klaus Lex
+(AI-aided in Phase I, and also with AI in Phase II, see [Phase II](#phase-ii)). "Slide" means the final presentation,
+"suppl" a section of [`suppl.md`](suppl.md). Test ids (S6, W48, ...) refer to
+[`ai-interactions/preregistration.md`](ai-interactions/preregistration.md), whose rows also name the module of every
+test that is not listed here. Commands run from the repo root after the [setup](#setup); all files stay where they are.
+
+**Shared**
+
+| what | code | command | shown in |
+|---|---|---|---|
+| the three models, the official scorer, thresholds | `aivis/predict.py`, `aivis/evaluate.py`, `aivis/tune.py` | `python -m aivis.predict nave --split validation` (also `yolo`, `whalevad`), `python -m aivis.evaluate outputs/nave/validation`, `python -m aivis.tune outputs/nave/validation` | slide 3 |
+| the task example: one minute, its labels and what each model finds | `aivis/phase2/deck_options.py` | `python -m aivis.phase2.deck_options example_task` (also `example_video`, `models_v3`) | slides 2 and 3 |
+
+**Phase I: how do the models behave?**
+
+| # | finding | pair | code | command | shown in |
+|---|---|---|---|---|---|
+| 1 | The five NAVE seeds miss the same calls (27 % of the blue whale calls missed by all five, 0.9 % expected) | A, human-only | Pair A's code: *to be added by Abhirup and Gaurav*. Pair B's follow-up on all classes: `aivis/phase1/seed_agree.py` | `python -m aivis.phase1.seed_agree` | midpoint slides (`python -m aivis.phase1.slidefigs seed_misses`) |
+| 2 | NAVE listens in a narrow pitch band and the Z-calls got lower over the years: 19 instead of 55 of 100 calls at the 2019/20 pitch, 2.5 times the detections with the 2019/20 audio shifted up | A, human-only | Pair A's code: *to be added by Abhirup and Gaurav*. Pair B's tests (F1, F2) and the Z-call pitch per year: `aivis/phase1/followups.py`, `aivis/phase1/reportfigs.py` | `python -m aivis.phase1.followups all`, `python -m aivis.phase1.reportfigs` | slide 5 (`python -m aivis.phase2.deck_options pitch`) |
+| 3 | Synthetic probes: the same call 1 Hz lower, 20 dB louder, with a loud burst 20 s away, at the edge of the model's window | B, AI-aided | `aivis/phase1/probes.py` | `python -m aivis.phase1.probes make`, then `run` and `collect` | slide 4 (`python -m aivis.phase2.deck v3`) |
+| 4 | A loud burst anywhere in NAVE's 60 s window costs about a third of the calls it finds (−31 %), in every seed (S6) | B, AI-aided | `aivis/phase1/probes.py`, `aivis/phase1/seeds.py` | `python -m aivis.phase1.seeds run`, then `report` | slide 5 |
+| 5 | Loudness: at +20 dB Whale-VAD gives more than twice the false alarms, NAVE finds fewer calls, YOLO hardly changes (S5, L4, M1 to M4) | B, AI-aided | `aivis/phase1/probes.py`, `aivis/phase1/extra.py`, `aivis/phase1/ablate.py` | `python -m aivis.phase1.extra level`, `python -m aivis.phase1.ablate report` | slide 4 (spoken), midpoint slides (`python -m aivis.phase1.slidefigs loudness`) |
+| 6 | NAVE misses calls at its tile edges; centre stitching fixes it without retraining (+0.025, E1, E2) | B, AI-aided | `aivis/phase1/followups.py`, `aivis/phase1/decode.py` | `python -m aivis.phase1.followups e2` | midpoint slides |
+| 7 | Faint calls never reach the threshold (about 2, 4 and 10 dB SNR for NAVE, Whale-VAD and YOLO) | B, AI-aided | `aivis/phase1/slidefigs.py` | `python -m aivis.phase1.slidefigs threshold_vs_snr` | midpoint slides |
+| 8 | Each model fails in its own way: YOLO finds calls twice, Whale-VAD adds short noise detections, NAVE merges close calls | B, AI-aided | `aivis/phase1/anatomy.py`, `aivis/phase1/views.py` | `python -m aivis.phase1.anatomy` | midpoint slides |
+| 9 | Ablations and frequency-shift augmentation (L, A, G, H, M) | B, AI-aided | `aivis/phase1/ablate.py`, `aivis/phase1/fdy_test.py`, `aivis/phase1/layer_test.py` | `python -m aivis.phase1.ablate run`, then `report` | not in the talk |
+| 10 | Combining the three models (EN1 to EN4) | B, AI-aided | `aivis/phase1/ensemble.py` | `python -m aivis.phase1.ensemble fuse`, then `report` | slide 11 (the fusion bug) |
+| 11 | Decoders (D, R, F) | B, AI-aided | `aivis/phase1/decode.py` | `python -m aivis.phase1.decode run` | not in the talk |
+| 12 | Blind listening check (LC1 to LC4; the pack is built, the labelling was not carried out) | B, AI-aided | `aivis/phase1/listen.py`, `notebooks/03_listening_check.ipynb` | `python -m aivis.phase1.listen pack` | not in the talk |
+
+All of Phase I in one go: `python -m aivis.phase1.run_all`.
+
+**Phase II: what did the models learn?** The explanation code of rows 1 to 3, 5 to 9 and 12 to 15 was implemented
+and run by Matthias Nagl with Claude for both pairs' questions; rows 4, 10 and 11 are Abhirup Mitra's code.
+
+| # | finding | question, pair | code | command | shown in |
+|---|---|---|---|---|---|
+| 1 | ICE curves: blue whale calls are lost within 1 Hz below the training pitch | Q1, A | per-call scores of the Phase I shift probe (`aivis/phase1/probes.py`), curves in `aivis/phase2/deck.py` | `python -m aivis.phase1.probes collect`, `python -m aivis.phase2.deck v2` | slides 6 and 10 |
+| 2 | A plain tone at the training pitch is found as often as the real call (W26) | Q1, A | `aivis/phase2/stimuli.py` | `python -m aivis.phase2.stimuli all` | slide 6 |
+| 3 | Feature visualisation: NAVE's Z-call neuron fires most on D-calls in the chorus (W46, W47) | Q1, A | `aivis/phase2/neurons.py` | `python -m aivis.phase2.neurons all --device cuda` | suppl 1 (`python -m aivis.phase2.deck v2`) |
+| 4 | Drift fix at test time (shift+max): helps in all five seeds, but less than in seed 666 (W84) | Q1, A | `aivis/phase2/drift_recovery.py`, `aivis/phase2/drift_dc_offset_chained_shift.py`, `aivis/phase2/shift_max_dev.py`; the same scripts set up for several seeds at once in `aivis/phase2/drift/` | `python aivis/phase2/drift/drift_recovery.py --seeds 0 --device cuda`, then `python aivis/phase2/drift/drift_dc_offset_chained_shift.py --seed 0 --pre mean --device cuda`, then `python aivis/phase2/drift/w84_check.py` | slide 6 (`python -m aivis.phase2.deck_options drift_fix`) |
+| 5 | Saliency: NAVE and Whale-VAD use the 26 Hz chorus to find D-calls; taking 24 to 28 Hz away lowers the D score, a 26 Hz tone alone raises it (W48) | Q2, A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture saliency --device cuda` | slides 7 and 10 (`python -m aivis.phase2.deck saliency`, `python -m aivis.phase2.deck_options example_chorus`) |
+| 6 | NAVE retrained without the chorus, five seeds: the flattened band became a shortcut (W67, W78); with the band transplanted, D F1 drops in every seed (W79), by how much depends on the site (W80 to W82) | Q2, A | `aivis/phase2/train_band.py`, `aivis/phase2/cue.py` | `python -m aivis.phase2.train_band --seed 0 --mode transplant`, `python -m aivis.phase2.cue retrained --variant trans --device cuda`, `python -m aivis.phase2.cue artefact --device cuda`, `python -m aivis.phase2.cue sites` | slide 8 (`python -m aivis.phase2.deck retrain`) |
+| 7 | SpRAy: NAVE finds D-calls in two ways (W56) | Q2, A | `aivis/phase2/gallery.py` | `python -m aivis.phase2.gallery spray --device cuda` | suppl 2 (`python -m aivis.phase2.deck strategies`) |
+| 8 | TCAV, a technique that did not work here (W49) | Q2, A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tcav --device cuda` | suppl 3 (`python -m aivis.phase2.slides --only 19`) |
+| 9 | UMAP per layer: the call types separate through the layers, D last (W52) | Q2, A | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture depth` | suppl 4 (`python -m aivis.phase2.slides --only 22`) |
+| 10 | The DC offset behind the extra false alarms of the drift fix | A | `aivis/phase2/drift_dc_offset_chained_shift.py` (`--pre mean`) | `python aivis/phase2/drift/w84_check.py --dc` | suppl 5 |
+| 11 | A threshold rule without labels | A | `aivis/phase2/label_free_threshold_rule.py`, `aivis/phase2/threshold_transfer.py` | `python aivis/phase2/label_free_threshold_rule.py` | suppl 6 |
+| 12 | Saliency on missed D-calls: all three models look at the call (W55) | Q3, B | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture misses --device cuda` | slides 9 and 10 (`python -m aivis.phase2.deck misses`) |
+| 13 | Surrogate tree: the misses are mostly short labels, two thirds of them fin whale downsweeps (W50) | Q3, B | `aivis/phase2/lecture.py` | `python -m aivis.phase2.lecture tree` | slide 9 |
+| 14 | Label audit: 344 fin downsweep labels copied from 2014 to 2015, 1 in 8 D labels (W77) | Q3, B | `aivis/phase2/thraudit.py` | `python -m aivis.phase2.thraudit copies` | slide 9 (`python -m aivis.phase2.deck copies`) |
+| 15 | A louder context, not other calls, holds a call down (W33, W34) | B | `aivis/phase2/context.py` | `python -m aivis.phase2.context all` | suppl 7 (`python -m aivis.phase2.figures --only 14c`) |
+
+`python -m aivis.phase2.run_all --device cuda` runs most Phase II steps in order (`--test`: the same on a small
+synthetic data tree, CPU only). `cue`, `train_band`, `shortcut`, `fix`, `thraudit`, `gallery`, the figure scripts and
+Abhirup's scripts run on their own as listed. `scripts/phase2_runs.sh` is how we ran Phase II on the CP servers.
+
+Not everything runs outside our setup: the tests that use our own NAVE seeds, epoch checkpoints or variants (Phase I
+seeds, ablations and decoders, Phase II epochs, retraining and the five-seed runs) need those checkpoints, which are
+not public. Everything that uses the three released models runs on any machine after the setup, a GPU is optional.
 
 ## Setup
 
