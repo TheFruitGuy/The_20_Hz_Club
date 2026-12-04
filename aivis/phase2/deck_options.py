@@ -792,23 +792,27 @@ def _example_video(name: str, lead: float = 0.0, hold: float = 0.0) -> None:
 
 
 def example_chorus() -> None:
-    """The example window again for the chorus slide: the 24 to 28 Hz band marked on both sides, the D-calls above it."""
+    """The example window again for the chorus slide: the 24 to 28 Hz band marked by orange squares on both sides, the
+    D-calls above it, and the control band of the same test (100 to 104 Hz, lecture.CTRL_BAND) by black squares."""
     (sp, lab, ev) = example_tables()
     if sp is None:
         return
     fr, tt, P = sp
     fig = canvas(640, 262)
     ax = box(fig, 124, 8, 500, 222)
-    show_spec(ax, fr, tt, P, 10, 90)
+    f_hi = 110.0
+    show_spec(ax, fr, tt, P, 10, f_hi, lim=np.percentile(P[(fr >= 10) & (fr <= 90)], (35, 99.6)))   # contrast as before
     for r in lab.itertuples():
         a0, a1, f0, f1 = shown_box(r)
-        ax.add_patch(Rectangle((a0, f0), a1 - a0, min(f1, 89.5) - f0, fill=False, ec=CLS_COL[r.cls], lw=1.6,
+        ax.add_patch(Rectangle((a0, f0), a1 - a0, min(f1, f_hi - 0.5) - f0, fill=False, ec=CLS_COL[r.cls], lw=1.6,
                                path_effects=halo(3.0), zorder=4))
-    for x0 in (-1.6, 60.2):
-        ax.add_patch(Rectangle((x0, 24), 1.4, 4, color=ORANGE, clip_on=False, zorder=6))
+    w = 4.0 * (222 / (f_hi - 10)) / (500 / 60)   # seconds that make a 4 Hz mark square on this axis
+    for x0 in (-0.2 - w, 60.2):
+        ax.add_patch(Rectangle((x0, 24), w, 4, color=ORANGE, clip_on=False, zorder=6))
+        ax.add_patch(Rectangle((x0, 100), w, 4, color=INK, clip_on=False, zorder=6))
     ax.set_xticks([0, 30, 59.2], ["0", "30", "60 s"])
     ax.get_xticklabels()[-1].set_ha("right")
-    ax.set_yticks([26, 50, 80], ["26 Hz", "50", "80"])
+    ax.set_yticks([26, 50, 80, 102], ["26 Hz", "50", "80", "102"])
     ax.tick_params(length=0, pad=6)
     ax.tick_params(axis="y", pad=16)
     put(fig, "example_chorus")

@@ -129,7 +129,7 @@ def retrain() -> None:
     rows = list(P.index) + ["mean"]
     P.loc["mean"] = P.mean()
     look = {"base": dict(color=grey, marker="o", s=190),
-            "band": dict(facecolor="white", edgecolor=ORANGE, marker="o", s=170, lw=2.6),
+            "band": dict(facecolor="none", edgecolor=ORANGE, marker="o", s=170, lw=2.6),   # hollow: arrows show through
             "trans": dict(color=red, marker="o", s=190)}
     name = {"base": "base seeds", "band": "band flattened", "trans": "band transplanted"}
     ys = [len(rows) - 1 - i + (-0.4 if r == "mean" else 0) for i, r in enumerate(rows)]
@@ -141,7 +141,7 @@ def retrain() -> None:
                     arrowprops=dict(arrowstyle="-|>", color=red, lw=3.2 if row == "mean" else 1.8, alpha=0.8,
                                     mutation_scale=20))
         for r in rungs:
-            ax.scatter(P.loc[row, r], y, zorder=3, **look[r])
+            ax.scatter(P.loc[row, r], y, zorder=4 if r == "band" else 3, **look[r])
         if row == "mean":
             ax.text(b0 + 0.006, y, f"{t1 - b0:+.3f}".replace("-", "−"), va="center", ha="left", fontsize=19,
                     fontweight="bold", color=red)
@@ -156,7 +156,7 @@ def retrain() -> None:
     ax.grid(axis="y", visible=False)
     ax.spines["left"].set_visible(False)
     ax.legend(handles=[Line2D([], [], ls="", marker="o", ms=13, markeredgewidth=2.4,
-                              markerfacecolor=look[r].get("color", "white"),
+                              markerfacecolor=look[r].get("color", "none"),
                               markeredgecolor=look[r].get("edgecolor", look[r].get("color")),
                               label=f"{name[r]}\ncue {cue[r]:+.1f} %".replace("-", "−")) for r in rungs],
               loc="lower left", bbox_to_anchor=(-0.16, 1.01), fontsize=15.5, frameon=False, ncol=3, handletextpad=0.3,
