@@ -814,17 +814,25 @@ def example_chorus() -> None:
     put(fig, "example_chorus")
 
 
-DRIFT_FIX = {"no drift": 0.632, "rows": [("0.5 Hz lower", 0.27, 0.56), ("0.75 Hz lower", 0.09, 0.55)]}
+# BMABZ recall on the joined dev sites per NAVE seed: no drift, 0.5 Hz lower as is and with shift+max, 0.75 Hz lower as
+# is and with shift+max. Seeds 0, 1, 42, 1337: tta_drift_checks_scores_seed<N>.csv of the drift job (W84, threshold
+# step 0.05, aivis/phase2/drift/w84_check.py). Seed 666: as reported by Pair A (the W84 registration), no drift from
+# their tta_drift_scores.csv.
+DRIFT_SEEDS = {0: (0.564, 0.185, 0.475, 0.033, 0.451), 1: (0.544, 0.232, 0.451, 0.100, 0.433),
+               42: (0.639, 0.277, 0.552, 0.093, 0.542), 1337: (0.540, 0.256, 0.498, 0.081, 0.480),
+               666: (0.632, 0.27, 0.56, 0.09, 0.55)}
+_m = np.mean(list(DRIFT_SEEDS.values()), axis=0)
+DRIFT_FIX = {"no drift": float(_m[0]), "rows": [("0.5 Hz lower", float(_m[1]), float(_m[2])),
+                                                ("0.75 Hz lower", float(_m[3]), float(_m[4]))]}
 
 
 def drift_fix(W: int = 1210, H: int = 183):
     """The other pair's Phase II fix for the Z-call drift, as a strip under the ICE curves (Q1): NAVE's recall of
     blue whale calls on dev audio shifted down, as is and with shift+max (the audio also run 0.5 and 1 Hz higher,
-    frame-wise maximum, the shifts chained on the drifted audio so no clean copy is in the max). Seed 666, thresholds
-    tuned leave-one-site-out on the unshifted audio. Numbers from Pair A's Phase II runs (team repo,
-    results/phase2; no drift from tta_drift_scores.csv, the chained runs as reported by the pair)."""
+    frame-wise maximum, the shifts chained on the drifted audio so no clean copy is in the max). Mean of the five
+    seeds (DRIFT_SEEDS), thresholds tuned leave-one-site-out on the unshifted audio."""
     fig = canvas(W, H)
-    fig.text(0, 1 - 4 / H, "Pair A: recall of blue whale calls with shift+max at test time (NAVE, seed 666)",
+    fig.text(0, 1 - 4 / H, "Recall of blue whale calls with shift+max at test time (NAVE, mean of 5 seeds)",
              fontsize=S, color=INK, fontweight="bold", va="top", ha="left")
     ax = box(fig, 250, 44, W - 260, H - 44 - 40)
     rows = DRIFT_FIX["rows"]

@@ -65,7 +65,10 @@ The single-sideband shift that simulates the drift (and the shift+max fix) turns
 slow oscillation that the D and fin outputs react to. Removing the file mean (or a 2 Hz high-pass) before the 0.5 Hz
 shift brings fin pulse F1 back to its undrifted value (0.527 against 0.530), recovers about two thirds of the fin
 pulse precision loss and 60 % of the D precision loss, and adds 0.017 macro F1. D keeps a gap (F1 0.444 against
-0.472). Seed 666; the other seeds are running.
+0.472). These numbers are seed 666. The four other seeds show the same (mean, threshold step 0.05): mean removal
+brings fin pulse F1 from 0.477 to 0.506 against 0.516 undrifted (within 0.005 in three seeds, seed 1 keeps a gap
+of 0.035), recovers 60 % of the fin pulse and 56 % of the D precision loss, adds 0.014 macro F1, and D keeps a gap
+(F1 0.407 against 0.435).
 
 ## 6. A threshold rule without labels · Pair A · detection-rate calibration
 
