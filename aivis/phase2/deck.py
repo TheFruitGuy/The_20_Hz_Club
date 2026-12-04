@@ -428,8 +428,8 @@ def ice(v2: bool = False) -> None:
                     textcoords=("data", "axes fraction"), fontsize=14, fontweight="bold", color=INK, ha="left",
                     va="center", arrowprops=dict(arrowstyle="-", color=INK, lw=1.6, shrinkA=2, shrinkB=0),
                     annotation_clip=False)
-        if m == "yolo":
-            ax.text(2.95, t + 0.025, "threshold", fontsize=13, ha="right", color=INK)
+        ax.text(2.95, t + 0.025, f"threshold {t:g}", fontsize=13, ha="right", va="bottom", color=INK, zorder=8,
+                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))   # each model's own
         if v2:
             d = P[(P.probe == "shift") & (P.model == m) & (P.cls == "bmabz")].groupby(["value", "call_id"]).detected.max()
             n0, n1, n = int(d.loc[0.0].sum()), int(d.loc[-1.0].sum()), int(d.loc[0.0].size)
