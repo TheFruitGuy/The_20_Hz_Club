@@ -1,8 +1,8 @@
 """W84: does the chained shift+max recover the Z-call drift in the other NAVE seeds too?
 
-Reads outputs/phase2/drift/tta_drift_checks_scores_seed<N>.csv (written by drift_dc_offset_chained_shift.py), takes
-BMABZ recall and F1 on the joined dev sites at threshold step 0.05, and checks each seed against the registration
-in ai-interactions/preregistration.md:
+Reads outputs/phase2/drift/tta_drift_checks_outputs/tta_drift_checks_scores_seed<N>.csv (written by
+drift_dc_offset_chained_shift.py), takes BMABZ recall and F1 on the joined dev sites at threshold step 0.05,
+and checks each seed against the registration in ai-interactions/preregistration.md:
 
     holds    plain recall below 0.35 at 0.5 Hz and below 0.20 at 0.75 Hz drift, shift+max recall at least 0.50 at
              both, and shift+max F1 under drift within 0.03 of the plain undrifted F1
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
-OUT = Path(__file__).resolve().parents[3] / "outputs" / "phase2" / "drift"
+OUT = Path(__file__).resolve().parents[3] / "outputs" / "phase2" / "drift" / "tta_drift_checks_outputs"
 GRID = "0.05"
 DRIFTS = ("0.5", "0.75")
 PLAIN_BELOW = {"0.5": 0.35, "0.75": 0.20}
