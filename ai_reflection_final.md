@@ -81,19 +81,27 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
 - **Phase I.** Pair A (human-only) — seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
   macro B against the ensemble, the share of labels hit by 0 to 5 seeds against the independent-seed share, event 
   precision against the number of other seeds that agree, and macro B when keeping only events several seeds agree on.
-- **Phase II.** Pair A's standalone results (drift fix and label-free threshold rule) are exported as per-seed CSV
-  tables (`results/phase2/csvs/`) alongside diagnostic matplotlib figures in their scripts; the drift strip on slide 6
-  and the per-seed threshold dot plot in [`suppl.md`](suppl.md) §6 were drawn later from those numbers by Matthias's
-  figure code (`aivis/phase2/deck_options.py`). All shared XAI figures (ICE curves, average saliency maps, SpRAy
+- **Phase II.** Pair B (and shared XAI figures): all shared XAI figures (ICE curves, average saliency maps, SpRAy
   clusters, UMAP per layer, five-seed retraining dot plot, side-by-side copied-label spectrograms, and the interactive
-  event explorer) were drawn in code with Claude and checked against the tables; all 14 final deck figures were
-  regenerated from repo code before submission.
+  event explorer) were drawn in code with Claude and checked against the tables, and all 14 final deck figures were
+  regenerated from repo code before submission. From Pair A's exported CSV tables (`results/phase2/csvs/`), Matthias's
+  figure code (`aivis/phase2/deck_options.py`) also drew the five-seed drift strip on slide 6 and the per-seed
+  threshold dot plot in [`suppl.md`](suppl.md) §6.
 - **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for these two results. Claude wrote the scripts that produce the tables.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
   in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
   Klaus caught those issues in review, and we rewrote the text in plain words and fixed the palette.
-- **What differed between the pairs:** `[ACTION REQUIRED: all — add 1–2 comparison sentences once Abhirup & Gaurav add their visual-design notes above]`.
+- **What differed between the pairs:**
+  - **Purpose of the figures.** Pair B drew figures to communicate findings to others: several options per figure,
+    chosen to show the mechanism in the deck colours, plus the interactive event explorer. Pair B also drew Pair A's
+    results for the slides and [`suppl.md`](suppl.md) (shared misses, the slide 6 drift strip, the §6 threshold plot).
+    Pair A drew figures to check its own work: multi-panel matplotlib diagnostics inside the scripts
+    (`seed_agreement.py`, `decode_sweep.py` in Phase I; `shift_max_dev.py`, `threshold_transfer.py` in Phase II).
+  - **Final results.** Pair A reported the drift fix and the threshold rule as tables, because a few numbers side by
+    side carried the result. Pair B's results needed a picture: maps, curves, spectrograms.
+  - **What AI changed.** AI changed how much each pair drew, not why. Pair B used it to try many layouts; Pair A, in
+    Phase II, used it to write the table scripts faster.
 
 ## Findings and where AI misled us
 

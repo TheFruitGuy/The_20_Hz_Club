@@ -10,8 +10,7 @@ when it misses a call (Q3, from the calls all models miss). Pair A (Abhirup Mitr
 and Pair B was formally human-only. In practice, the strict separation of Phase I blurred when Matthias implemented and
 ran the shared Phase II XAI code across both pairs' questions with Claude (Anthropic), in chat and as a coding agent
 with access to the repo and the CP servers, so heavy multi-seed runs stayed reproducible in one codebase. This record
-therefore logs Pair B's shared-pipeline interactions below and leaves an explicit `[ACTION REQUIRED]` slot for Pair A
-to add their own notes.
+therefore logs both Pair B's shared-pipeline interactions and Pair A's Phase II AI interactions below.
 
 Each entry: what we asked for, what the AI produced, and what we decided or caught. Prompts are shortened to what we
 asked for.
