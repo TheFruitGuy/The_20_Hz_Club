@@ -1,1 +1,1 @@
-"""Phase II: what did the models learn? See docs/phase2.md."""
+"""Phase II: what did the models learn? See README.md and ai-interactions/preregistration.md."""

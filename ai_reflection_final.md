@@ -212,7 +212,7 @@ tables; the scripts were then checked and executed by us.
 
 **Drift fix.** We asked Claude for scripts for the DC-offset and off-grid (−0.75 Hz) questions, seed 666 only. Claude had blamed the extra
 D and BP false alarms on the DC offset, and removing the file mean confirmed it (D precision 0.392 → 0.480, 0.536 without drift). The chained shifts 
-took recall from 0.274 to 0.562 at −0.5 Hz and from 0.090 to 0.551 at −0.75 Hz, so we now call 0.59 recall an upper bound.
+took recall from 0.274 to 0.561 at −0.5 Hz and from 0.090 to 0.551 at −0.75 Hz, so we now call 0.59 recall an upper bound.
 
 **Threshold rule.** Claude suggested setting a new site's threshold so that its detections per hour match the other sites, 
 and we only keep it for BMABZ (macro B 0.501 → 0.526), because on all three classes it is worse in every seed (0.454, 

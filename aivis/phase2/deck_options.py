@@ -437,7 +437,7 @@ def loudness() -> None:
 # ------------------------------------------------------------------------------- the chorus check
 
 # Median share of the D score lost when 24 to 28 Hz is flattened outside the call, over 60 found D-calls per model
-# (results/phase2/findings.md, W48 and W53; the per-call table is on the server). NAVE's seeds come from cue_retrained.
+# (ai-interactions/preregistration.md W48 and W53; the per-call table is on the server). NAVE's seeds come from cue_retrained.
 BAND_LOSS = {"whalevad": 5.3, "yolo": -0.2, "control": 0.3}
 
 

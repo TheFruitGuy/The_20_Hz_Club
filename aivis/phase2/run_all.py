@@ -3,7 +3,7 @@
     python -m aivis.phase2.run_all --device cuda [--steps evidence span ...] [--workers 8]
     python -m aivis.phase2.run_all --test        # everything on a small synthetic data tree (CPU, about 30 min)
 
-Steps (docs/phase2.md has the details and the run times):
+Steps (ai-interactions/preregistration.md and scripts/phase2_runs.sh have the details):
     check       the adapters against the Phase I outputs (must say ok before anything else)
     events      the draft event set (skipped when results/phase2/event_set.csv is frozen)
     evidence    idea 7      span      idea 8      represent   idea 9

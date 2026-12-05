@@ -5,8 +5,8 @@
     python -m aivis.phase2.events freeze     # copy the draft to results/phase2/event_set.csv (12 Nov)
 
 The draft is rebuilt from the Phase I tables whenever they change. On 12 November both pairs agree on
-the categories and the quotas, then `freeze` writes results/phase2/event_set.csv with its sha256 into
-logs/decisions.md; from then on every analysis reads the frozen set and nobody edits it.
+the categories and the quotas, then `freeze` writes results/phase2/event_set.csv and prints its sha256;
+from then on every analysis reads the frozen set and nobody edits it.
 
 Categories (theme = hypothesis of the plan; quotas per class unless noted):
     ref_hit_all        hit by all three, clearer half of the SNR range              8   reference   C2
@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import zlib
-from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -417,14 +416,10 @@ def cmd_freeze(a) -> None:
         raise SystemExit(f"{FROZEN} exists; it is frozen. Use --force only if the group decided to redo it.")
     if not DRAFT.exists():
         raise SystemExit("no draft (python -m aivis.phase2.events build)")
+    FROZEN.parent.mkdir(parents=True, exist_ok=True)
     FROZEN.write_bytes(DRAFT.read_bytes())
     sha = hashlib.sha256(FROZEN.read_bytes()).hexdigest()[:16]
-    line = (f"| {date.today().strftime('%d.%m.%Y')} | Phase II event set frozen: results/phase2/event_set.csv "
-            f"(sha256 {sha}, {len(pd.read_csv(FROZEN))} events) | common ground for both pairs; no edits after "
-            f"this date | {a.who} |\n")
-    with open(paths.LOGS / "decisions.md", "a", encoding="utf-8") as f:
-        f.write(line)
-    tag(f"frozen -> {FROZEN} (sha256 {sha}); line added to logs/decisions.md, commit both")
+    tag(f"frozen -> {FROZEN} (sha256 {sha}, {len(pd.read_csv(FROZEN))} events)")
 
 
 def main(argv=None) -> None:

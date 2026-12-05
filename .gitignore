@@ -5,6 +5,7 @@ data
 weights/
 # results stay local; commit only small summaries (results/)
 outputs/
+aivis/**/*_outputs/
 runs/
 .cache/
 # python and editors

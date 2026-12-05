@@ -147,7 +147,7 @@ asked for.
 ### 1. Drift fix: shift+max, DC offset, chained shifts
 
 - **We asked for:** a test of whether NAVE recovers Z-calls when dev audio shifted down 0.5 Hz is also run shifted up, taking the frame-wise maximum (five seeds). Then scripts for two follow-up questions: does the DC offset of the shift cause the extra D and BP false alarms, and does the fix hold at an off-grid drift of −0.75 Hz (seed 666).
-- **AI produced:** `drift_recovery.py` (BMABZ recall 0.245 → 0.593, five-seed mean) and `drift_dc_offset_chained_shift.py` (mean removal; shifts applied to the drifted audio: recall 0.274 → 0.562 at −0.5 Hz, 0.090 → 0.551 at −0.75 Hz).
+- **AI produced:** `drift_recovery.py` (BMABZ recall 0.245 → 0.593, five-seed mean) and `drift_dc_offset_chained_shift.py` (mean removal; shifts applied to the drifted audio: recall 0.274 → 0.561 at −0.5 Hz, 0.090 → 0.551 at −0.75 Hz).
 - **We decided:** use it for BMABZ only, and call 0.593 an upper bound because the maximum contains the undrifted audio. The four other seeds gave a five-seed mean of 0.24 → 0.51 (entry 6), so seed 666 was a good seed.
 - **AI error:** Claude blamed the DC offset for the false alarms before testing it. Mean removal confirmed it (D precision 0.392 → 0.480, 0.536 without drift).
 
