@@ -87,7 +87,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   regenerated from repo code before submission. From Pair A's exported CSV tables (`results/phase2/csvs/`), Matthias's
   figure code (`aivis/phase2/deck_options.py`) also drew the five-seed drift strip on slide 6 and the per-seed
   threshold dot plot in [`suppl.md`](suppl.md) §6.
-- **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for these two results. Claude wrote the scripts that produce the tables.
+- **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for the final results; our scripts only draw diagnostic panels. Claude wrote the scripts that produce the tables.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
   in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
