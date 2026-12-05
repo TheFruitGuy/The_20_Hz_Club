@@ -78,7 +78,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   (`aivis/phase1/slidefigs.py` — chance comparison for shared misses, loudness curves, SNR vs. threshold curves, and a
   sketch of each model's typical error). The shared-miss figure on the midpoint slides was redrawn into the deck
   palette by Pair B's script.
-  - **Phase I.** Pair A (human-only) — seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
+- **Phase I.** Pair A (human-only) — seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
   macro B against the ensemble, the share of labels hit by 0 to 5 seeds against the independent-seed share, event 
   precision against the number of other seeds that agree, and macro B when keeping only events several seeds agree on.
 - **Phase II.** Pair A's standalone results (drift fix and label-free threshold rule) are exported as per-seed CSV
@@ -88,7 +88,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   clusters, UMAP per layer, five-seed retraining dot plot, side-by-side copied-label spectrograms, and the interactive
   event explorer) were drawn in code with Claude and checked against the tables; all 14 final deck figures were
   regenerated from repo code before submission.
-  - **Phase II.** Pair B (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for these two results. Claude wrote the scripts that produce the tables.
+- **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for these two results. Claude wrote the scripts that produce the tables.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
   in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
