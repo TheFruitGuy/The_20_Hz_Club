@@ -141,13 +141,32 @@ asked for.
 
 ## Pair A (Abhirup Mitra, Gaurav Parajuli — formally AI-aided in Phase II)
 
-> `[ACTION REQUIRED: Abhirup & Gaurav]` — paste your own Phase II AI prompts, decisions, failure patterns, and best
-> practices below (same structure as above) before 09.12. Cover:
-> - **Tools used** in Phase II (which model/interface, for what).
-> - **Q1 & Q2 setup:** how you framed expectations and prompts.
-> - **Drift fix & DC-offset check** (`aivis/phase2/drift_recovery.py`, `drift_dc_offset_chained_shift.py`,
->   `shift_max_dev.py`, `decode_sweep.py`, `seed_agreement.py`): key prompts, what AI suggested vs. what you modified or
->   rejected (e.g. chained shifts, `--pre mean` / `hp2`).
-> - **Label-free threshold rule** (`aivis/phase2/threshold_transfer.py`, `label_free_threshold_rule.py`): key prompts,
->   accepted vs. rejected suggestions (e.g. BMABZ-only vs. all-class BP collapse).
-> - **Failure patterns** you observed and **what worked** for you.
+**Tools.** Claude (Anthropic) as a coding agent with access to our project folder. It wrote the drift-fix and threshold-rule scripts and read their result tables. We ran every script and checked each number against its CSV.
+
+**Q1.** Our part of Q1 was the drift fix: can test-time shifting recover the Z-calls the pitch drift costs NAVE?
+
+### 1. Drift fix: shift+max, DC offset, chained shifts
+
+- **We asked for:** a test of whether NAVE recovers Z-calls when dev audio shifted down 0.5 Hz is also run shifted up, taking the frame-wise maximum (five seeds). Then scripts for two follow-up questions: does the DC offset of the shift cause the extra D and BP false alarms, and does the fix hold at an off-grid drift of −0.75 Hz (seed 666).
+- **AI produced:** `drift_recovery.py` (BMABZ recall 0.245 → 0.593, five-seed mean) and `drift_dc_offset_chained_shift.py` (mean removal; shifts applied to the drifted audio: recall 0.274 → 0.562 at −0.5 Hz, 0.090 → 0.551 at −0.75 Hz).
+- **We decided:** use it for BMABZ only, and call 0.593 an upper bound because the maximum contains the undrifted audio. The four other seeds gave a five-seed mean of 0.24 → 0.51 (entry 6), so seed 666 was a good seed.
+- **AI error:** Claude blamed the DC offset for the false alarms before testing it. Mean removal confirmed it (D precision 0.392 → 0.480, 0.536 without drift).
+
+### 2. Label-free threshold rule
+
+- **We asked for:** a way to set a new site's threshold without labels, over five seeds.
+- **AI produced:** `label_free_threshold_rule.py`: match the site's detections per hour to the other two sites'. BMABZ macro B goes 0.501 → 0.526.
+- **We decided:** BMABZ only. On all three classes macro B falls to 0.454, worse in every seed (BP F1 0.518 → 0.327), because call rates per hour differ 1.7 times between sites for BMABZ and 12 times for BP.
+- **AI error:** Claude reported the BMABZ gain without the all-class failure, which was already in the saved table. We found it when the per-class result was asked for.
+
+### Failure patterns we noticed
+
+- A mechanism stated before it was tested; a best case as the headline (0.593); a gain shown without its limit.
+- A wrong explanation for the 0.506 against 0.518 F1 gap (the threshold grid); the cause was a near-tie at kerguelen2014.
+- A time estimate of about 55 minutes for a five-seed run that took 3 h 58 min.
+- Over-estimating available hardware and providing scripts that crash the system.
+
+### What worked
+
+- Scripts written faster and better optimized than we would have managed ourselves.
+- Finding the kerguelen2014 near-tie from the other group's raw counts.
