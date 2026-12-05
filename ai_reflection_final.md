@@ -78,8 +78,9 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   (`aivis/phase1/slidefigs.py` — chance comparison for shared misses, loudness curves, SNR vs. threshold curves, and a
   sketch of each model's typical error). The shared-miss figure on the midpoint slides was redrawn into the deck
   palette by Pair B's script.
-  - `[ACTION REQUIRED: Abhirup & Gaurav]` — briefly note how you plotted the Phase I pitch-drift and seed-miss results
-    human-only (and with which tools).
+  - **Phase I.** Pair A (human-only) — seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
+  macro B against the ensemble, the share of labels hit by 0 to 5 seeds against the independent-seed share, event 
+  precision against the number of other seeds that agree, and macro B when keeping only events several seeds agree on.
 - **Phase II.** Pair A's standalone results (drift fix and label-free threshold rule) are exported as per-seed CSV
   tables (`results/phase2/csvs/`) alongside diagnostic matplotlib figures in their scripts; the drift strip on slide 6
   and the per-seed threshold dot plot in [`suppl.md`](suppl.md) §6 were drawn later from those numbers by Matthias's
@@ -87,8 +88,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   clusters, UMAP per layer, five-seed retraining dot plot, side-by-side copied-label spectrograms, and the interactive
   event explorer) were drawn in code with Claude and checked against the tables; all 14 final deck figures were
   regenerated from repo code before submission.
-  - `[ACTION REQUIRED: Abhirup & Gaurav]` — briefly note how you chose your Phase II tables/plots and whether you used
-    AI for them.
+  - **Phase II.** Pair B (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for these two results. Claude wrote the scripts that produce the tables.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
   in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
@@ -152,9 +152,14 @@ F1 fusion bug.
   calls. Least confident about precision on unlabelled 2019/20 audio: the blind listening check planned at the midpoint
   (`aivis/phase1/listen.py`, `notebooks/03_listening_check.ipynb`, LC1 to LC4) was built as a pack but **not carried
   out** (decided 01.12.2026), so precision on the 2019/20 sites stays unmeasured.
-- **Pair A:** `[ACTION REQUIRED: Abhirup & Gaurav]` — state your confidence in the drift fix (helps in all five seeds,
-  registered 0.50 recall bar met in 2 of 5 seeds: 666 and 42, W84) and the label-free threshold rule (exploratory on
-  three dev site-years, two at Kerguelen, not tested on 2019/20), and what evidence justifies it.
+- **Pair A:** Drift fix: it helps in all five seeds (recall 0.24 → 0.51 on average), but the registered 0.50 recall bar was 
+  met in only 2 of 5 seeds (666 and 42, W84). The chained-shift and DC-offset checks are seed 666 only, one of those two seeds.
+  The drift is simulated, exactly 0.5 Hz, and we have no labels on the real 2019/20 audio, so we trust that it helps but not the
+  size of the gain. Label-free threshold rule: we are less sure. It only works for BMABZ (macro B 0.501 → 0.526). Applied to all
+  three classes it is worse in every seed (macro B 0.454, BP F1 0.518 → 0.327), because the call rate per hour is similar across
+  sites for BMABZ (1.7 times apart) but not for BP (12 times). It is tested on three dev site-years, two of them at Kerguelen,
+  and not on 2019/20, and the seed 1 near-tie at kerguelen2014 (0.5487 against 0.5490) shows how much one threshold can move a
+  result, so we treat it as exploratory.
 
 ## How we collaborated with the AI
 
@@ -193,7 +198,29 @@ questions and on plain-language text for an audience.
 
 ## Pair A, Phase II (Abhirup Mitra, Gaurav Parajuli)
 
-> `[ACTION REQUIRED: Abhirup & Gaurav]` — replace this block with your own Phase II reflection before 09.12: which AI
-> tools you used and for what, one or two concrete examples from the drift fix and label-free threshold rule (prompt,
-> what AI suggested, what you kept or changed and why), where AI helped most and where it misled you, and how working
-> AI-aided in Phase II compared with working human-only in Phase I.
+**Tools and what for.** We used Claude (Anthropic) as a coding agent with access to our project folder, running on a laptop GPU. 
+It wrote the scripts for the drift fix, the DC-offset and chained-shift checks and the label-free threshold rule and read the result 
+tables; the scripts were then checked and executed by us.
+
+**Drift fix.** We asked Claude for scripts for the DC-offset and off-grid (−0.75 Hz) questions, seed 666 only. Claude had blamed the extra
+D and BP false alarms on the DC offset, and removing the file mean confirmed it (D precision 0.392 → 0.480, 0.536 without drift). The chained shifts 
+took recall from 0.274 to 0.562 at −0.5 Hz and from 0.090 to 0.551 at −0.75 Hz, so we now call 0.59 recall an upper bound.
+
+**Threshold rule.** Claude suggested setting a new site's threshold so that its detections per hour match the other sites, 
+and we only keep it for BMABZ (macro B 0.501 → 0.526), because on all three classes it is worse in every seed (0.454, 
+BP F1 0.518 → 0.327). The rule assumes a similar call rate at every site, which holds for BMABZ (labels per hour differ 1.7 times) 
+but not for BP (12 times).
+
+**Where the AI helped most.** The scripts were written faster and were better optimized than we would have managed ourselves. 
+It also found why our no-drift BMABZ F1 (0.506) differed from the other group's (0.518): from their seed 1 counts it recomputed 
+the F1 and showed a near-tie between two thresholds at kerguelen2014, which each side broke differently.
+
+**Where it misled us.** It stated the DC mechanism before testing it. It showed the threshold-rule gain for BMABZ only, though the 
+all-class failure was in the saved table. It gave 0.593 as the headline when it was a best case. Its first explanation for the 0.506 
+against 0.518 gap was the threshold grid, and it claimed the two grids agree within 0.005 when BMABZ F1 was 0.506 against 0.519. We caught 
+these by reading each number against the CSV it came from. It also vastly under-estimated the five-seed drift execution time. 
+
+**AI-aided in Phase II against human-only in Phase I.** Phase II was not broader. We again stayed on one claim and followed it, 
+from shift+max to chained shifts, DC offset and the off-grid drift. What changed is that each follow-up script came back within one session. 
+Checking the numbers and the text took longer than writing the scripts, but the time gained from this was offset by the constant verification 
+needed.
