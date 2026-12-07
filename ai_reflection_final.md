@@ -88,6 +88,11 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   figure code (`aivis/phase2/deck_options.py`) also drew the five-seed drift strip on slide 6 and the per-seed
   threshold dot plot in [`suppl.md`](suppl.md) §6.
 - **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for the final results; our scripts only draw diagnostic panels. Claude wrote the scripts that produce the tables.
+- **Sketch first, then let AI build it.** When we already knew what a figure should look like, we sketched it on
+  paper and gave the sketch to Claude, which turned it into a figure in code and in the deck style. The context figure
+  on slide 4 started this way: one minute of audio with a zoom box linked to the close-ups of the same call. After
+  that we only fixed details by looking (time axes, the box colour, thicker lines). This got us much closer to what we
+  wanted than describing a figure in words.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
   in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
@@ -203,6 +208,7 @@ questions and on plain-language text for an audience.
 5. Keep humans on data integrity, labels, and the domain question.
 6. Ask for several options and choose yourself, for analyses and for figures.
 7. Write audience-facing text yourself, or rewrite the AI's draft in plain words.
+8. Sketch a figure on paper first, let the AI build it from the sketch, then fix the details by eye.
 
 ## Pair A, Phase II (Abhirup Mitra, Gaurav Parajuli)
 

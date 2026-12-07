@@ -103,13 +103,16 @@ asked for.
 ### 7. Slides and figures (end of November to 04.12.2026)
 
 - **We asked for:** several figure options per slide from the real tables, the v5 deck figures, a compact dot plot for
-  Pair A's label-free threshold table ([`../suppl.md`](../suppl.md) §6), and later cuts to fit 10 minutes.
+  Pair A's label-free threshold table ([`../suppl.md`](../suppl.md) §6), and later cuts to fit 10 minutes. For figures
+  we already had in mind we sketched them on paper and gave the AI the sketch, for example slide 4: one minute with a
+  zoom box linked to the close-ups of the same call.
 - **AI produced:** options per figure, the slide and supplementary figures in code (`aivis/phase2/deck.py`,
   `aivis/phase2/deck_options.py`), and drafts of the slide text and speaker notes.
 - **We changed:**
   - slide text that read as generated (long, abstract headlines, vague phrases like "around the call") into plain words,
     after feedback from Klaus;
-  - an off-palette colour (violet) into black;
+  - an off-palette colour (violet) of the zoom box on slide 4 into black, and its lines thicker so they stay visible on
+    a small screen;
   - the drift strip from one seed to the mean of five (entry 6).
 - **We checked:** all 14 figures in the deck were drawn again from the repo code and compared with the deck: the same
   data, only the font rendering differs.
