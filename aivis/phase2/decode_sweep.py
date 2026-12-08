@@ -14,7 +14,7 @@ from scipy.ndimage import median_filter
 from tqdm import tqdm
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "aivis-whale-detectors"))
+sys.path.insert(0, str(HERE.parents[1]))
 
 from aivis import paths
 from aivis.phase1 import core

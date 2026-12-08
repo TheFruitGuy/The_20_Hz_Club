@@ -16,7 +16,7 @@ from tqdm import tqdm
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "aivis-whale-detectors"))
+sys.path.insert(0, str(HERE.parents[1]))
 
 from aivis.phase1 import core
 from decode_sweep import CLS, ensure_probs, f1, sweep_task
