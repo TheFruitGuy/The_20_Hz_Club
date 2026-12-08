@@ -166,7 +166,7 @@ F1 fusion bug.
   (`aivis/phase1/listen.py`, `notebooks/03_listening_check.ipynb`, LC1 to LC4) was built as a pack but **not carried
   out** (decided 01.12.2026), so precision on the 2019/20 sites stays unmeasured.
 - **Pair A:** Drift fix: it helps in all five seeds (recall 0.24 → 0.51 on average), but the registered 0.50 recall bar was 
-  met in only 2 of 5 seeds (666 and 42, W84). The chained-shift and DC-offset checks are seed 666 only, one of those two seeds.
+  met in only 2 of 5 seeds (666 and 42, W84). Our own chained-shift and DC-offset runs were seed 666 only (before W84 ran the other four seeds).
   The drift is simulated, exactly 0.5 Hz, and we have no labels on the real 2019/20 audio, so we trust that it helps but not the
   size of the gain. Label-free threshold rule: we are less sure. It only works for BMABZ (macro B 0.501 → 0.526). Applied to all
   three classes it is worse in every seed (macro B 0.454, BP F1 0.518 → 0.327), because the call rate per hour is similar across
