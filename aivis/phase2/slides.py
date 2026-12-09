@@ -1581,7 +1581,7 @@ def s20_tree():
                 fontsize=11, color=GREY, va="bottom", ha="right")
     sh = C.tree_auc / C.boosting_auc
     fig.text(0.12, 0.06, f"Leaves: share of the calls NAVE found. A three-level tree keeps {100 * sh.min():.0f} to "
-             f"{100 * sh.max():.0f} % of the cross-validated AUC of the 200-tree model behind the SHAP slide.",
+             f"{100 * sh.max():.0f} % of the cross-validated AUC of a 200-tree boosting model.",
              fontsize=11, color=GREY)
     save(fig, "20_tree", "20c_tree")
 

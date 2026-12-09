@@ -130,6 +130,9 @@ Final reflection on GenAI use: [`ai_reflection_final.md`](ai_reflection_final.md
 [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md),
 [`ai-interactions/`](ai-interactions/), [`team-info.json`](team-info.json), [`workload.json`](workload.json).
 Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slides/final_slides.pdf).
+The video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
+[`results/phase2/slides/slide2_example_minute.mp4`](results/phase2/slides/slide2_example_minute.mp4), made with
+`python -m aivis.phase2.deck_options example_video_gs`.
 Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
 
 ## Code map
