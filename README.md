@@ -135,9 +135,9 @@ Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slid
 The video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
 [`results/phase2/slides/slide2_example_minute.mp4`](results/phase2/slides/slide2_example_minute.mp4), made with
 `python -m aivis.phase2.deck_options example_video_gs`.
-Interactive dashboard: [`docs/index.html`](docs/index.html), one HTML page with the results behind the slides
-(example minutes with sound, the Phase I probes as ICE curves, the chorus cue, the missed calls). Download it and open it
-in a browser, nothing to install. Rebuilt with `python -m aivis.phase2.dashboard`.
+Interactive dashboard: <https://thefruitguy.github.io/The_20_Hz_Club/>, one HTML page with the results behind the
+slides (example minutes with sound, the Phase I probes as ICE curves, the chorus cue, the missed calls). The file is
+[`docs/index.html`](docs/index.html), rebuilt with `python -m aivis.phase2.dashboard`.
 Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
 
 ## Code map

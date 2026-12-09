@@ -95,8 +95,8 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   wanted than describing a figure in words.
 - **Where AI visual/text drafts went wrong.** First figures showed summary numbers rather than mechanisms (replaced
   after midpoint feedback from Amal), internal shorthand leaked onto slides ("macro B"), an off-palette violet slipped
-  in, and AI-drafted slide text read as generated (long, abstract headlines and vague phrases like "around the call").
-  Klaus caught those issues in review, and we rewrote the text in plain words and fixed the palette.
+  in, and AI-drafted slide text had long, abstract headlines and vague phrases like "around the call". Klaus caught
+  those issues in review, and we rewrote the text in plain words and fixed the palette.
 - **What differed between the pairs:**
   - **Purpose of the figures.** Pair B drew figures to communicate findings to others: several options per figure,
     chosen to show the mechanism in the deck colours, plus the interactive event explorer. Pair B also drew Pair A's
