@@ -2,7 +2,7 @@
 
 Group project for JKU 364.036 AI and Visualization, WS 2026.
 
-**[Interactive dashboard](https://thefruitguy.github.io/The_20_Hz_Club/)** · [final slides](results/phase2/slides/final_slides.pdf) · [further results](suppl.md)
+**[Final video](https://drive.google.com/file/d/15YvSx6ci_ulxSWBJMViutamq5G8JQNCJ/view?usp=sharing)** · **[Interactive dashboard](https://thefruitguy.github.io/The_20_Hz_Club/)** · [final slides](results/phase2/slides/final_slides.pdf) · [further results](suppl.md)
 
 ## Team
 
@@ -145,6 +145,7 @@ ai-interactions/    records of our GenAI use, Phase I (phase1.md) and Phase II (
 config/ scripts/    pinned versions, the setup script and the Phase II server runs (scripts/phase2_runs.sh)
 ```
 
+- Final video (10 minutes): [Google Drive](https://drive.google.com/file/d/15YvSx6ci_ulxSWBJMViutamq5G8JQNCJ/view?usp=sharing)
 - Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slides/final_slides.pdf)
 - Dashboard: <https://thefruitguy.github.io/The_20_Hz_Club/> (see [Dashboard](#dashboard))
 - Video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
