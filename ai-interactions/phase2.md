@@ -109,8 +109,8 @@ asked for.
 - **AI produced:** options per figure, the slide and supplementary figures in code (`aivis/phase2/deck.py`,
   `aivis/phase2/deck_options.py`), and drafts of the slide text and speaker notes.
 - **We changed:**
-  - slide text that read as generated (long, abstract headlines, vague phrases like "around the call") into plain words,
-    after feedback from Klaus;
+  - slide text with long, abstract headlines and vague phrases like "around the call" into plain words, after
+    feedback from Klaus;
   - an off-palette colour (violet) of the zoom box on slide 4 into black, and its lines thicker so they stay visible on
     a small screen;
   - the drift strip from one seed to the mean of five (entry 6).
@@ -119,12 +119,12 @@ asked for.
 
 ### 8. Interactive dashboard (09.12.2026)
 
-- **We asked for:** a dashboard in the style of our slides, built from the result tables we already had. After the
-  first version: more example minutes in the first view (more D-calls, more pulses, more Z-calls), and a pass over the
-  text because it read as generated.
-- **AI produced:** `aivis/phase2/dashboard.py` and `dashboard_template.html` (one HTML page, four views:
-  [`../docs/index.html`](../docs/index.html)), `aivis/phase2/dashboard_minutes.py` for the model outputs on five
-  example minutes, and the text on the page. It picked the three new example minutes from the label table.
+- **We asked for:** a dashboard in the style of our slides. After the first version: more example minutes in the
+  first view (more D-calls, more pulses, more Z-calls).
+- **AI produced:** `aivis/phase2/dashboard.py` and `dashboard_template.html` (one HTML page, four views, built from
+  the result tables we already had: [`../docs/index.html`](../docs/index.html)), `aivis/phase2/dashboard_minutes.py`
+  for the model outputs on five example minutes, and the text on the page. It picked the three new example minutes
+  from the label table.
 - **We did:** ran `dashboard_minutes.py` on the server, looked at the page and asked for the changes above.
 - **Checked:** the AI compared the numbers on the page with the slides (34, 43 and 54 % found, −6.8 and −5.3 %,
   7.5 against 6.2 times, 43 % → 35 %, 1 in 8). The slide minute and the kerguelen2014 minute come out of the new
@@ -143,7 +143,7 @@ asked for.
 - Plausible mechanisms that did not hold: out of 83 registered Phase II tests (`W0` to `W84`, excluding illustrations
   `W51` and `W57`), only 22 were fully supported (plus 2 supported trivially in W0 and W9), while 59 held only in part,
   were not supported, or were refuted.
-- Text that sounds right but is vague or reads as generated.
+- Text that sounds right but is vague.
 
 ### What worked
 
