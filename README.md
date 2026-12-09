@@ -120,6 +120,8 @@ aivis/phase2/       Phase II: the explanation tests (python -m aivis.phase2.run_
                     figures) and Pair A's drift fix and threshold rule (drift_*.py, shift_max_dev.py,
                     label_free_threshold_rule.py, run as scripts)
 results/phase2/     Phase II tables (csvs/), the figures of suppl.md (suppl/) and the final slide deck (slides/)
+docs/index.html     interactive dashboard of the results behind the slides (aivis/phase2/dashboard.py); the
+                    tables and maps it reads are in results/phase2/dashboard/
 suppl.md            further Phase II results that did not fit into the talk
 ai-interactions/    records of our GenAI use, Phase I (phase1.md) and Phase II (phase2.md), and preregistration.md
                     (every test, written before the run)
@@ -133,6 +135,9 @@ Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slid
 The video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
 [`results/phase2/slides/slide2_example_minute.mp4`](results/phase2/slides/slide2_example_minute.mp4), made with
 `python -m aivis.phase2.deck_options example_video_gs`.
+Interactive dashboard: [`docs/index.html`](docs/index.html), one HTML page with the results behind the slides
+(example minutes with sound, the Phase I probes as ICE curves, the chorus cue, the missed calls). Download it and open it
+in a browser, nothing to install. Rebuilt with `python -m aivis.phase2.dashboard`.
 Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
 
 ## Code map
@@ -205,6 +210,7 @@ implemented and run by Matthias Nagl with Claude on the CP servers across both p
 | Context, Pair B | Context-level & normalisation follow-ups (W35–W39): frozen normalisation, pulse-train suppression, and real-recording context level (extends Row 15 `context.py`) | `aivis/phase2/norm.py`, `aivis/phase2/level.py` | [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) |
 | Q1/Q2, Pair A | Chorus origin/emergence (`shortcut.py`, W58–W62), test-time flattening & DC-offset checks (`fix.py`, W63, W69–W73), training Z-call pitch (`pitch.py`, W21), and Abhirup's shared helpers imported locally by Pair A's Phase II scripts (`decode_sweep.py`, `seed_agreement.py`; same copies as in `aivis/phase1/`) | `aivis/phase2/shortcut.py`, `aivis/phase2/fix.py`, `aivis/phase2/pitch.py`, `aivis/phase2/decode_sweep.py`, `aivis/phase2/seed_agreement.py` | [`ai-interactions/preregistration.md`](ai-interactions/preregistration.md) |
 | Shared | Interactive HTML event explorer: self-contained browser view with spectrogram, RISE/IG evidence maps, and score tracks across all three models | `aivis/phase2/explorer.py` | `python -m aivis.phase2.explorer` |
+| Shared | Interactive dashboard ([`docs/index.html`](docs/index.html)): the results behind the slides in four views, with five example minutes to listen to. No new test, it reads the existing tables. Built with Claude on 09.12.2026 ([`ai-interactions/phase2.md`](ai-interactions/phase2.md), entry 8) | `aivis/phase2/dashboard.py`, `aivis/phase2/dashboard_template.html`, `aivis/phase2/dashboard_minutes.py` (the three models on the example minutes, needs the server) | `python -m aivis.phase2.dashboard` (reads `outputs/`, in a fresh clone the copy in `results/phase2/dashboard/`; `ffmpeg` for the sound) |
 
 Shared Phase II probing and pipeline infrastructure under `aivis/phase2/`: `adapters.py`, `events.py`, `evidence.py`,
 `attribution.py`, `masking.py`, `represent.py`, `span.py`, `specific.py`, `epochs.py`, `weights.py`, `lstm.py`,
