@@ -1,10 +1,10 @@
 # Reflection on GenAI use, final (Phase I and Phase II)
 
-**Phase I — AI-aided (Pair B):** Matthias Nagl (k01126326), Klaus Lex (k01027570)
-**Phase I — human-only (Pair A):** Abhirup Mitra (k12137014), Gaurav Parajuli (K12455655)
+**Phase I, AI-aided (Pair B):** Matthias Nagl (k01126326), Klaus Lex (k01027570)
+**Phase I, human-only (Pair A):** Abhirup Mitra (k12137014), Gaurav Parajuli (K12455655)
 
-**Phase II (formal role switch) — AI-aided (Pair A):** Abhirup Mitra (k12137014), Gaurav Parajuli (K12455655)
-**Phase II (formal role switch) — human-only (Pair B):** Matthias Nagl (k01126326), Klaus Lex (k01027570)
+**Phase II (formal role switch), AI-aided (Pair A):** Abhirup Mitra (k12137014), Gaurav Parajuli (K12455655)
+**Phase II (formal role switch), human-only (Pair B):** Matthias Nagl (k01126326), Klaus Lex (k01027570)
 
 Team: The 20 Hz Club. Pair labels match the final v5 slides. In Phase I the human-only boundary held strictly: Pair B
 worked AI-aided while Pair A worked without generative AI. For Phase II the pairs switched formal roles (Pair A took
@@ -29,7 +29,7 @@ and every pre-registered test with its prior expectation and outcome is in
 and coding agent with access to our repo and the CP servers, setting the research questions and analysis rules: identical
 thresholds and official matching for all three models, a written expectation before every run, and a known reference
 number for every script. AI wrote most of the pipeline code, ran long jobs, drafted candidate hypotheses to choose
-from, and generated figure options — producing about 40 pre-registered tests, five seeds per NAVE variant, and
+from, and generated figure options, producing about 40 pre-registered tests, five seeds per NAVE variant, and
 synthetic probes for all three models. Working strictly without AI, Pair A went deeper on fewer questions and found the
 two domain anomalies that anchor the entire project: the multi-year Z-call pitch drift and the five NAVE seeds missing
 the same calls.
@@ -60,25 +60,25 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
 - **What AI suggested.** In Phase I, AI widened the analysis: ten hypotheses with one view or probe each, synthetic
   probes (a call 1 Hz lower, +20 dB louder, with a loud burst 20 s away, or at a tile edge), and 18 scoring variants.
   In Phase II, AI turned each question into candidate model-internal tests and ran the lecture techniques across all
-  three models. Feature visualisation — showing that NAVE's Z-call neuron wants a clean 26 Hz line yet fires most on
-  D-calls sitting in the chorus (W47) — is where Q2 came from.
+  three models. Feature visualisation, showing that NAVE's Z-call neuron wants a clean 26 Hz line yet fires most on
+  D-calls sitting in the chorus (W47), is where Q2 came from.
 - **What human-only / human-driven work found.** In Phase I, Pair A worked without AI and uncovered the two core domain
   anomalies: Z-calls drifting lower over the years (so models trained on older calls listen too high) and five NAVE
   seeds missing the same calls (27 % missed by all five vs. 0.9 % if independent). Q1 and Q3 of Phase II grew directly
   out of those two findings.
 - **What human domain judgment added in Phase II.** The label audit started from a number that did not fit (NAVE
   finding only 1 of 344 fin whale downsweep labels at `kerguelen2015`). The AI-written script measured box energy
-  against random boxes (−0.39 vs. −0.36 dB in 2015 vs. +3.77 dB in 2014), but the conclusion — that all 344 labels were
-  copied verbatim from 2014 onto 2015 audio — came from tracing the boxes by hand in both years' spectrograms and
+  against random boxes (−0.39 vs. −0.36 dB in 2015 vs. +3.77 dB in 2014), but the conclusion, that all 344 labels were
+  copied verbatim from 2014 onto 2015 audio, came from tracing the boxes by hand in both years' spectrograms and
   confirming the duplicate-label error directly with the BioDCASE organisers.
 
 ## Visualization designs of the two pairs
 
 - **Phase I.** Pair B (AI-aided) asked for five to six visual-encoding options per key figure and chose deliberately
-  (`aivis/phase1/slidefigs.py` — chance comparison for shared misses, loudness curves, SNR vs. threshold curves, and a
+  (`aivis/phase1/slidefigs.py`: chance comparison for shared misses, loudness curves, SNR vs. threshold curves, and a
   sketch of each model's typical error). The shared-miss figure on the midpoint slides was redrawn into the deck
   palette by Pair B's script.
-- **Phase I.** Pair A (human-only) — seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
+- **Phase I.** Pair A (human-only): seed_agreement.py draws one four-panel matplotlib figure, with each seed's 
   macro B against the ensemble, the share of labels hit by 0 to 5 seeds against the independent-seed share, event 
   precision against the number of other seeds that agree, and macro B when keeping only events several seeds agree on.
 - **Phase II.** Pair B (and shared XAI figures): all shared XAI figures (ICE curves, average saliency maps, SpRAy
@@ -87,7 +87,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
   regenerated from repo code before submission. From Pair A's exported CSV tables (`results/phase2/csvs/`), Matthias's
   figure code (`aivis/phase2/deck_options.py`) also drew the five-seed drift strip on slide 6 and the per-seed
   threshold dot plot in [`suppl.md`](suppl.md) §6.
-- **Phase II.** Pair A (AI-aided) — We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for the final results; our scripts only draw diagnostic panels. Claude wrote the scripts that produce the tables.
+- **Phase II.** Pair A (AI-aided): We reported the drift fix and the threshold rule as tables, because each condition has only a few numbers (recall, F1, macro B) that have to be read side by side. We made no plots for the final results; our scripts only draw diagnostic panels. Claude wrote the scripts that produce the tables.
 - **Sketch first, then let AI build it.** When we already knew what a figure should look like, we sketched it on
   paper and gave the sketch to Claude, which turned it into a figure in code and in the deck style. The context figure
   on slide 4 started this way: one minute of audio with a zoom box linked to the close-ups of the same call. After
@@ -140,7 +140,7 @@ AI kept Phase II as broad as Phase I while letting us go much deeper on individu
 
 ## Speed and the cost of checking
 
-AI made Phase II much faster, but a real share of the time went into verification — and every check cost less than the
+AI made Phase II much faster, but a real share of the time went into verification, and every check cost less than the
 error it caught:
 
 - catching the ×11.6 flat-band shortcut cost a registered control (W78) and a second round of five-seed retraining with
@@ -152,7 +152,7 @@ error it caught:
 - before submission we regenerated all 14 slide figures from the repo code and checked them against the deck.
 
 Without these checks, three wrong statements would have reached the slides: a retraining result driven by a new
-shortcut, a drift fix judged from one seed, and 344 copied labels counted as missed calls — just like Phase I's −0.18
+shortcut, a drift fix judged from one seed, and 344 copied labels counted as missed calls, just like Phase I's −0.18
 F1 fusion bug.
 
 ## Confidence

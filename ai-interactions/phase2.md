@@ -15,7 +15,7 @@ therefore logs both Pair B's shared-pipeline interactions and Pair A's Phase II 
 Each entry: what we asked for, what the AI produced, and what we decided or caught. Prompts are shortened to what we
 asked for.
 
-## Pair B & shared XAI pipeline (Matthias Nagl, Klaus Lex — formally human-only in Phase II)
+## Pair B & shared XAI pipeline (Matthias Nagl, Klaus Lex, formally human-only in Phase II)
 
 ### 1. From Phase I findings to registered tests (12 to 14.11.2026, W0 to W23)
 
@@ -78,8 +78,8 @@ asked for.
   size as a control (W77).
 - **AI produced:** `aivis/phase2/thraudit.py` (`copies`, `copyfig`). The `kerguelen2015` boxes hold no more energy than
   random boxes (median −0.39 against −0.36 dB), whereas the `kerguelen2014` boxes do (+3.77 dB).
-- **We checked by hand:** we traced the copies in the spectrograms of both years — identical boxes at identical
-  seconds, matching Table 6 of Miller et al. 2021 — before reporting them, and the BioDCASE organisers confirmed the
+- **We checked by hand:** we traced the copies in the spectrograms of both years (identical boxes at identical
+  seconds, matching Table 6 of Miller et al. 2021) before reporting them, and the BioDCASE organisers confirmed the
   duplicate-label error. Part (b) of W77 failed by the letter because our 1 % bound was too tight for coarse box sizes;
   the copy itself stands.
 - **Effect:** 1 in 8 D labels is a copy. Without them, 35 % instead of 43 % of the D-calls are missed by all three
@@ -141,7 +141,7 @@ asked for.
 
 ---
 
-## Pair A (Abhirup Mitra, Gaurav Parajuli — formally AI-aided in Phase II)
+## Pair A (Abhirup Mitra, Gaurav Parajuli, formally AI-aided in Phase II)
 
 **Tools.** Claude (Anthropic) as a coding agent with access to our project folder. It wrote the drift-fix and threshold-rule scripts and read their result tables. We ran every script and checked each number against its CSV.
 

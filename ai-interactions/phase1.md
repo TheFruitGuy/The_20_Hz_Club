@@ -14,7 +14,7 @@ Each entry: what we asked for, what the AI produced, and what we decided.
   for threshold sweeps.
 - **We decided:** the fast matcher is only used after it gives identical tp/fp/fn to
   `evaluation_submissions.py`; scoring uses the leaderboard script because `evaluation.py` drops the D
-  class.
+  class (both scripts are from the organisers' repository, not ours).
 - **Effect:** the human-only pair could start from the same outputs on a laptop.
 
 ## 2. Turning "behaviour" into views and probes (around 20 to 22.10.2026)

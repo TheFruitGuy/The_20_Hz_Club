@@ -1,9 +1,9 @@
 # Supplementary results (Phase II)
 
 Results that did not fit into the 10-minute talk. For Phase II the pairs switched formal roles (matching the v5 slides):
-**Pair A** — Abhirup Mitra (`k12137014`) and Gaurav Parajuli (`K12455655`), formally AI-aided — owned Q1 (what makes a
-model say whale), Q2 (what context it uses), and the drift fix and threshold rule; **Pair B** — Matthias Nagl
-(`k01126326`) and Klaus Lex (`k01027570`), formally human-only — owned Q3 (why the models miss calls) and the
+**Pair A** (Abhirup Mitra, `k12137014`, and Gaurav Parajuli, `K12455655`, formally AI-aided) owned Q1 (what makes a
+model say whale), Q2 (what context it uses), and the drift fix and threshold rule; **Pair B** (Matthias Nagl,
+`k01126326`, and Klaus Lex, `k01027570`, formally human-only) owned Q3 (why the models miss calls) and the
 context-level ablation. In practice, Matthias implemented and ran the shared Phase II XAI code on the CP servers with
 Claude across both pairs' questions (everything except Pair A's standalone drift and threshold-rule scripts); every
 test was pre-registered before running. The models are the task's YOLO baseline, Whale-VAD (2025 system) and NAVE
@@ -105,3 +105,24 @@ site-years, two of them at the same place, so this is exploratory; not tested on
 
 So it is the level of the surrounding audio, not its content, that matters: a loud stretch around a call can push it
 under the threshold, which adds to faintness as a reason for the calls every model misses.
+
+## 8. What separates the calls NAVE finds from those it misses · Pair B · surrogate decision tree
+
+![One decision tree per call type that predicts whether NAVE finds a labelled call; each leaf shows the share of calls found](results/phase2/suppl/surrogate_tree.png)
+
+A surrogate tree (lecture 4): per call type, a small decision tree (three levels) predicts from simple properties of a
+label (SNR, duration, pitch, bandwidth, background level, neighbouring calls) whether NAVE finds it. Each leaf shows
+the share of calls NAVE found. This was on an earlier version of slide 9 and left the talk for time.
+
+- For Z/A/B calls and fin pulses the first split is SNR: faint calls are missed. For Z/A/B the next split on the faint
+  side is pitch (below 24.9 Hz), which fits the narrow pitch window of slides 5 and 6.
+- For D-calls the first split is not SNR but duration: of the labels shorter than 1.7 s NAVE finds between 2 % and
+  53 %, of the longer ones up to 76 %.
+- The label audit explains that split: 81 % of the D labels under 1.7 s are fin whale downsweeps, which are also in
+  class D, and 40 % are the copied kerguelen2015 labels (slide 9). NAVE finds 16 % of the fin downsweeps against 53 %
+  of the blue whale D-calls.
+- The three-level trees keep 94 to 96 % of the cross-validated AUC of a 200-tree boosting model on the same
+  features (AUC 0.74, 0.81 and 0.76), so the simple picture loses little.
+
+So the tree did not explain the misses by itself: it pointed at short labels, and only the manual label check showed
+that "short" mostly means a different call type and copied labels.

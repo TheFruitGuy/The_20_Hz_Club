@@ -2,8 +2,8 @@
 
 Record of our use of generative AI.
 
-- **Phase I:** Pair B — Matthias Nagl (`k01126326`) and Klaus Lex (`k01027570`) — worked AI-aided; Pair A — Abhirup
-  Mitra (`k12137014`) and Gaurav Parajuli (`K12455655`) — worked human-only, without generative AI.
+- **Phase I:** Pair B (Matthias Nagl, `k01126326`, and Klaus Lex, `k01027570`) worked AI-aided; Pair A (Abhirup
+  Mitra, `k12137014`, and Gaurav Parajuli, `K12455655`) worked human-only, without generative AI.
 - **Phase II (formal role switch):** Pair A formally took the AI-aided role and Pair B formally took the human-only
   role (matching the v5 slides). In practice, the strict Phase I separation blurred when Matthias used Claude
   (Anthropic) on the CP servers to scale heavy shared XAI experiments across both pairs' questions, so
