@@ -2,6 +2,8 @@
 
 Group project for JKU 364.036 AI and Visualization, WS 2026.
 
+**[Interactive dashboard](https://thefruitguy.github.io/The_20_Hz_Club/)** · [final slides](results/phase2/slides/final_slides.pdf) · [further results](suppl.md)
+
 ## Team
 
 | name | student id | pair | Phase I | Phase II (formal role) |
@@ -28,6 +30,21 @@ across both pairs' questions (see [Phase II](#phase-ii) and [`ai_reflection_fina
   they miss, how do they react to pitch, loudness and faint calls, and how far can we trust the labels?
 - **Phase II questions:** what in a call makes a model say whale (Q1), whether it uses more than the call itself (Q2), and where
   it looks when it misses a call (Q3).
+
+## Dashboard
+
+**<https://thefruitguy.github.io/The_20_Hz_Club/>**
+
+The results behind the slides on one page, to click through:
+
+- **The task:** five example minutes with the labels, the scores of the three models and the sound
+- **Q1 · Probes:** the Phase I probes as ICE curves, one line per call
+- **Q2 · Chorus cue:** saliency, the band-removal test and the retraining per seed and site
+- **Q3 · Missed calls:** saliency on missed calls, the matched pairs and the three kinds of D labels
+
+No new test, it reads the tables behind the slides. The file is [`docs/index.html`](docs/index.html), rebuilt with
+`python -m aivis.phase2.dashboard`. Built with Claude ([`ai-interactions/phase2.md`](ai-interactions/phase2.md),
+entry 8).
 
 ## Phase I results
 
@@ -128,17 +145,15 @@ ai-interactions/    records of our GenAI use, Phase I (phase1.md) and Phase II (
 config/ scripts/    pinned versions, the setup script and the Phase II server runs (scripts/phase2_runs.sh)
 ```
 
-Final reflection on GenAI use: [`ai_reflection_final.md`](ai_reflection_final.md). Midpoint files:
-[`ai_reflection_midpoint.md`](ai_reflection_midpoint.md),
-[`ai-interactions/`](ai-interactions/), [`team-info.json`](team-info.json), [`workload.json`](workload.json).
-Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slides/final_slides.pdf).
-The video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
-[`results/phase2/slides/slide2_example_minute.mp4`](results/phase2/slides/slide2_example_minute.mp4), made with
-`python -m aivis.phase2.deck_options example_video_gs`.
-Interactive dashboard: <https://thefruitguy.github.io/The_20_Hz_Club/>, one HTML page with the results behind the
-slides (example minutes with sound, the Phase I probes as ICE curves, the chorus cue, the missed calls). The file is
-[`docs/index.html`](docs/index.html), rebuilt with `python -m aivis.phase2.dashboard`.
-Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
+- Final slide deck: [`results/phase2/slides/final_slides.pdf`](results/phase2/slides/final_slides.pdf)
+- Dashboard: <https://thefruitguy.github.io/The_20_Hz_Club/> (see [Dashboard](#dashboard))
+- Video on slide 2 (one minute of audio, 8 times faster, with the labels and what each model finds):
+  [`results/phase2/slides/slide2_example_minute.mp4`](results/phase2/slides/slide2_example_minute.mp4), made with
+  `python -m aivis.phase2.deck_options example_video_gs`
+- Final reflection on GenAI use: [`ai_reflection_final.md`](ai_reflection_final.md)
+- Midpoint files: [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md), [`ai-interactions/`](ai-interactions/),
+  [`team-info.json`](team-info.json), [`workload.json`](workload.json)
+- Progress-update video: [Google Drive](https://drive.google.com/file/d/1PwkOyK-NHCzf-FPXbLSSO_JqnWnKydOG/view?usp=sharing).
 
 ## Code map
 
