@@ -143,7 +143,7 @@ function viewProbes(root){
  S('rect',{x:50,y:py(27.0),width:PW-60,height:py(25.4)-py(27.0),fill:TH.pitch.fill},ps);[25.4,27.0].forEach(v=>S('line',{x1:50,x2:PW-10,y1:py(v),y2:py(v),stroke:TH.pitch.line,'stroke-width':1.4,'stroke-dasharray':'5 4'},ps));
  yTicks(ps,py,[25,26,27],50,PW-10,'Z-call pitch (Hz)',null,true);xTicks(ps,px,[2005,2010,2015,2020],PH-40);
  T(ps,PW-14,py(27.0)+15,'where NAVE listens',{'text-anchor':'end','font-weight':700,fill:TH.pitch.line});
- const yrs={};D.pitch.forEach((d,i)=>{S('circle',{cx:px(d[0]+jit(i)*.9),cy:py(Math.max(24.75,Math.min(27.85,d[1]))),r:2.6,fill:d[0]>=2019?TH.pitch.new:TH.pitch.old,opacity:d[0]>=2019?.9:.6},ps);(yrs[d[0]]=yrs[d[0]]||[]).push(d[1])});
+ const yrs={};D.pitch.forEach((d,i)=>{S('circle',{cx:px(d[0]+jit(i)*.9),cy:py(Math.max(24.75,Math.min(27.85,d[1]))),r:2.6,fill:d[0]>=2019?TH.pitch.new:TH.pitch.old,opacity:d[0]>=2019?TH.pitch.newOp:TH.pitch.oldOp},ps);(yrs[d[0]]=yrs[d[0]]||[]).push(d[1])});
  Object.keys(yrs).forEach(yv=>{const m=med(yrs[yv]);S('line',{x1:px(+yv-.6),x2:px(+yv+.6),y1:py(m),y2:py(m),stroke:INK,'stroke-width':2.4},ps);const hit=S('rect',{x:px(+yv-.7),y:12,width:px(+yv+.7)-px(+yv-.7),height:PH-52,fill:'transparent'},ps);hit.addEventListener('mousemove',ev=>showTip(ev,'<b>'+yv+'</b><br>median pitch '+fmt(m)+' Hz · '+yrs[yv].length+' calls'+(+yv>=2019?'<br><span class="m">from detections, no labels</span>':'')));hit.addEventListener('mouseleave',hideTip)});
  T(ps,PW-14,py(24.88),'2019/20: at the lower edge',{'text-anchor':'end','font-weight':700,fill:TH.pitch.newText});
 }
