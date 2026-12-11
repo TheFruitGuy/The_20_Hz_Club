@@ -1,13 +1,20 @@
-"""Interactive results dashboard: one self-contained HTML page (docs/index.html).
+"""Interactive results dashboard, for the course repo or for the homepage.
 
     python -m aivis.phase2.dashboard [--outputs outputs] [--out docs/index.html]
+    python -m aivis.phase2.dashboard --target homepage --homepage ../homepage
+
+course (default): one self-contained HTML page (docs/index.html), light, in the style of the slides.
+homepage: the same views in the dark Fjord style of matthiasnagl.dev, split into a page body
+(src/pages/whale-detectors.html), a stylesheet, a script, a data script and one audio file per example minute,
+because the homepage allows no inline scripts, inline styles or data: audio. Its build.py does the rest.
 
 Reads outputs/ and, where that is missing (a fresh clone), the copy of the needed files in results/phase2/dashboard.
 
 Four linked views on the tables and maps the slide figures are drawn from: example minutes with every model's
 scores, the Phase I probes as ICE curves (one line per call), the chorus cue (saliency, band removal, retraining per
-seed and site) and the missed calls (saliency on misses, matched pairs, copied labels). The page opens from disk in
-any current browser, the data are embedded. Template: dashboard_template.html next to this file.
+seed and site) and the missed calls (saliency on misses, matched pairs, copied labels). Code next to this file:
+dashboard.js (all views, colours from the theme below), dashboard_course.html and .css, dashboard_home.html and .css.
+Models and call types never share a colour, and the task view colours only the call types.
 
 Example minutes: every outputs/phase2/lecture/minute_<key>.npz that dashboard_minutes wrote (they hold the audio).
 Without them the page shows the two older files, example.npz (the slide minute) and hero.npz. The slide minute then
@@ -18,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -45,6 +53,37 @@ MINUTES = [  # key of minute_<key>.npz, older file with the same window, note in
     ("casey", None, None),
 ]
 OLD_FILES = {"example": "2015-03-30T03-00-00_000.wav", "hero": "2014-03-25T01-00-00_000.wav"}
+
+THEMES = {
+    "course": {  # light, models as on the slides
+        "models": {"yolo": "#8A949C", "whalevad": "#026E97", "nave": "#E8702A"},
+        "classes": {"bmabz": "#5A8F29", "d": "#9B4DCA", "bp": "#6D4C1F"},
+        "ink": "#1F2327", "grey": "#5B6770", "grid": "#E3E7EA", "bg": "#FFFFFF", "panel": "#F6F7F8",
+        "frame": "#C9D0D5", "tick": "#AAB2B8", "axis": "#8A949C", "track": "#FFFFFF", "neutral": "#4F5B64",
+        "play": "#1F2327", "band": "#B8860B", "bandFill": "#FBF3DF", "ctrl": "#1F2327", "ctrlFill": "#F1F3F5",
+        "ctrlDot": "#C3CACF",
+        "pitch": {"fill": "#FDF0E7", "line": "#E8702A", "old": "#A9B8A0", "new": "#5A8F29", "newText": "#3E6B17"},
+        "ret": {"normal": "#5B6770", "flat": "#B8860B", "trans": "#E8702A"},
+        "spec": {"lo": [255, 255, 255], "hi": [25, 25, 25]},
+        "over": {"lo": [255, 255, 255], "hi": [97, 97, 97], "tint": [192, 40, 40]},
+        "sal": {"a": [255, 255, 255], "b": [205, 52, 44], "c": [92, 14, 10], "k": 0.55},
+        "txt": {"more": "Darker", "sal": "Red", "flat": "gold", "trans": "Orange"},
+    },
+    "homepage": {  # Fjord dark: cool colours for the models, warm and violet for the call types
+        "models": {"yolo": "#6E8494", "whalevad": "#9ED3C0", "nave": "#7DB3DE"},
+        "classes": {"bmabz": "#F2C14E", "d": "#EE7B54", "bp": "#C792EA"},
+        "ink": "#E6EEF2", "grey": "#A3B4C0", "grid": "#1C3242", "bg": "#0B1620", "panel": "#10202D",
+        "frame": "#2A4255", "tick": "#3B5468", "axis": "#7F95A4", "track": "#15293A", "neutral": "#7F95A4",
+        "play": "#E6EEF2", "band": "#D4C29A", "bandFill": "#2D2A20", "ctrl": "#A3B4C0", "ctrlFill": "#15293A",
+        "ctrlDot": "#4A6274",
+        "pitch": {"fill": "#15324A", "line": "#7DB3DE", "old": "#5E7385", "new": "#F2C14E", "newText": "#F2C14E"},
+        "ret": {"normal": "#7F95A4", "flat": "#D4C29A", "trans": "#7DB3DE"},
+        "spec": {"lo": [7, 17, 26], "hi": [214, 228, 238], "gamma": 1.7},
+        "over": {"lo": [7, 17, 26], "hi": [120, 140, 156], "tint": [242, 170, 80], "gamma": 1.6},
+        "sal": {"a": [11, 22, 32], "b": [200, 140, 64], "c": [252, 236, 196], "k": 0.55},
+        "txt": {"more": "Brighter", "sal": "Amber", "flat": "sand", "trans": "Blue"},
+    },
+}
 
 PROBES = {  # probe -> (title, axis label, value shown for the unchanged call or None)
     "shift": ("pitch shift", "pitch shift of the call (Hz)", None),
@@ -78,8 +117,8 @@ def rnd(x, n=3):
     return None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), n)
 
 
-def sound(x=None, video: Path | None = None, lead: float = 0.0) -> str | None:
-    """The minute SPEED times faster as an AAC data URL, from its samples x (at SR) or from the slide 2 video."""
+def sound(x=None, video: Path | None = None, lead: float = 0.0) -> bytes | None:
+    """The minute SPEED times faster as AAC (m4a bytes), from its samples x (at SR) or from the slide 2 video."""
     import wave
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "a.m4a"
@@ -108,7 +147,7 @@ def sound(x=None, video: Path | None = None, lead: float = 0.0) -> str | None:
             return None
         if r.returncode != 0 or not f.exists():
             return None
-        return "data:audio/mp4;base64," + base64.b64encode(f.read_bytes()).decode()
+        return f.read_bytes()
 
 
 def when(filename: str | None, t0: float) -> str | None:
@@ -290,23 +329,70 @@ def default_outputs() -> Path:
     return o if (o / "phase2" / "lecture").exists() else REPO / "results" / "phase2" / "dashboard"
 
 
+def fill(text: str, values: dict) -> str:
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", v)
+    return text
+
+
+def write_course(data: dict, out: Path) -> None:
+    for m in data["minutes"]:
+        m["audio"] = None if m["audio"] is None else "data:audio/mp4;base64," + base64.b64encode(m["audio"]).decode()
+    html = fill((HERE / "dashboard_course.html").read_text(encoding="utf-8"), {
+        **data["theme"]["models"], "CSS": (HERE / "dashboard_course.css").read_text(encoding="utf-8").strip(),
+        "JS": (HERE / "dashboard.js").read_text(encoding="utf-8"),
+        "DATA": json.dumps(data, separators=(",", ":"), ensure_ascii=False)})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")
+
+
+def write_homepage(data: dict, home: Path) -> None:
+    """Page body, stylesheet, scripts and audio files in the homepage repo (src/), named whale-detectors / whales."""
+    src = home / "src"
+    if not (src / "build.py").exists():
+        raise SystemExit(f"{home} is not the homepage repo (no src/build.py)")
+    assets = src / "static" / "assets"
+    audio = assets / "audio"
+    audio.mkdir(parents=True, exist_ok=True)
+    for old in audio.glob("whales-*.m4a"):
+        old.unlink()
+    for m in data["minutes"]:
+        if m["audio"] is not None:
+            name = f"whales-{m['key']}-{hashlib.sha256(m['audio']).hexdigest()[:8]}.m4a"
+            (audio / name).write_bytes(m["audio"])
+            m["audio"] = "/assets/audio/" + name
+    (assets / "js").mkdir(parents=True, exist_ok=True)
+    (assets / "css").mkdir(parents=True, exist_ok=True)
+    (assets / "js" / "whales-data.js").write_text(
+        "window.WD=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
+    (assets / "js" / "whales.js").write_text((HERE / "dashboard.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (assets / "css" / "whales.css").write_text((HERE / "dashboard_home.css").read_text(encoding="utf-8"), encoding="utf-8")
+    page = fill((HERE / "dashboard_home.html").read_text(encoding="utf-8"), data["theme"]["models"])
+    (src / "pages" / "whale-detectors.html").write_text(page, encoding="utf-8")
+    size = (assets / "js" / "whales-data.js").stat().st_size / 1e6
+    print(f"wrote the dashboard into {src} (data {size:.1f} MB, {len(list(audio.glob('whales-*.m4a')))} audio files)")
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--target", choices=list(THEMES), default="course")
     p.add_argument("--outputs", default=str(default_outputs()))
-    p.add_argument("--out", default=str(REPO / "docs" / "index.html"))
+    p.add_argument("--out", default=str(REPO / "docs" / "index.html"), help="course page")
+    p.add_argument("--homepage", default=str(REPO.parent / "homepage"), help="homepage repo (target homepage)")
     p.add_argument("--audio", default=str(REPO / "results" / "phase2" / "slides" / "deck_opt_example_video.mp4"))
     p.add_argument("--audio-lead", type=float, default=0.0, help="seconds of silence before the minute starts")
     a = p.parse_args(argv)
     root = Path(a.outputs)
-    data = {"grid": {"flo": F_LO, "fhi": F_HI}, "thr": thresholds(root), "minutes": minutes(root, Path(a.audio), a.audio_lead),
-            "probes": probes(root), "chorus": chorus(root), "misses": misses(root), "pitch": pitch(root),
-            "overview": overview(root)}
-    html = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
-    out = Path(a.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"))), encoding="utf-8")
+    data = {"theme": THEMES[a.target], "grid": {"flo": F_LO, "fhi": F_HI}, "thr": thresholds(root),
+            "minutes": minutes(root, Path(a.audio), a.audio_lead), "probes": probes(root), "chorus": chorus(root),
+            "misses": misses(root), "pitch": pitch(root), "overview": overview(root)}
     n = sum(m["audio"] is not None for m in data["minutes"])
-    print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB), {len(data['minutes'])} example minutes, {n} with sound")
+    print(f"{len(data['minutes'])} example minutes, {n} with sound")
+    if a.target == "course":
+        write_course(data, Path(a.out))
+    else:
+        write_homepage(data, Path(a.homepage))
 
 
 if __name__ == "__main__":

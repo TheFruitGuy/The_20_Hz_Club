@@ -1,0 +1,61 @@
+/* Whale detector dashboard (whale-detectors.html). Fjord dark, on top of style.css. Built by aivis.phase2.dashboard. */
+.wd { padding-top: 8px; }
+.wd .wd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.wd .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px; color: var(--text-2); }
+.wd .legend i, #tip i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 6px; vertical-align: -1px; }
+.wd .legend i.sq { border-radius: 2px; }
+.wd .legend i.ring, #tip i.ring { background: transparent; border: 2px solid var(--text-3); }
+.wd .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 20px 0 32px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.wd .tabs button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 15px Inter, system-ui, sans-serif; cursor: pointer; transition: color .15s, background-color .15s; }
+.wd .tabs button:hover { color: var(--text); }
+.wd .tabs button[aria-selected="true"] { background: var(--pill); color: var(--text); }
+.wd .sec { margin: 0 0 56px; }
+.wd .pill { display: inline-flex; align-items: center; margin-right: 8px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.2; }
+.wd .pill-h { background: var(--music-bg); color: var(--music-fg); }
+.wd .pill-a { background: var(--chal-bg); color: var(--chal-fg); }
+.wd .pill-t { background: var(--pill); color: var(--body); }
+.wd h2 { margin-top: 16px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -.025em; font-weight: 600; }
+.wd .note { max-width: 880px; margin: 10px 0 14px; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+.wd .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 14px 0; }
+.wd .ctrl label { display: flex; align-items: center; gap: 8px; max-width: 100%; font-size: 13px; font-weight: 500; color: var(--text-3); }
+.wd select { min-width: 0; max-width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--text); font: 14px Inter, system-ui, sans-serif; text-overflow: ellipsis; }
+.wd select:hover { border-color: var(--text-3); }
+.wd .btn { min-height: 44px; padding: 0 20px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font: 500 15px Inter, system-ui, sans-serif; cursor: pointer; }
+.wd .btn:hover { border-color: var(--text-3); }
+.wd .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.wd .row > .grow { flex: 1 1 0; min-width: 300px; }
+.wd .row > .f26 { flex: 2.6 1 0; }
+.wd .row > .f15 { flex: 1.5 1 0; }
+.wd .row > .f125 { flex: 1.25 1 0; }
+.wd .row > .f115 { flex: 1.15 1 0; }
+.wd .row > .mw260 { min-width: 260px; }
+.wd .row > .mw230 { min-width: 230px; }
+.wd .mw860 { max-width: 860px; }
+.wd .t-wrap, .wd #mkinds { overflow-x: auto; }
+.wd .stack { display: flex; flex-direction: column; gap: 16px; }
+.wd .card { padding: 20px 22px; }
+.wd .card .num { font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; color: var(--text); }
+.wd .card .cap { margin-top: 4px; font-size: 14px; color: var(--text-2); }
+.wd .cap-h { margin: 0 0 4px; font-weight: 600; color: var(--text); }
+.wd .ctrl-tight { margin: 8px 0; }
+.wd .mt3 { margin-top: 3px; }
+.wd .mt8 { margin-top: 8px; }
+.wd .mt12 { margin-top: 12px; }
+.wd svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.wd svg text { font-family: Inter, system-ui, sans-serif; }
+.wd table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.wd table.t th { padding: 6px 8px; border-bottom: 1px solid var(--line-2); color: var(--text-3); font-weight: 500; text-align: right; white-space: normal; vertical-align: bottom; }
+.wd table.t td { padding: 6px 8px; border-bottom: 1px solid var(--line); color: var(--body); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wd table.t th:first-child, .wd table.t td:first-child { text-align: left; white-space: normal; }
+.wd .kbar { display: inline-block; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: middle; }
+.wd code { padding: 1px 6px; border-radius: 6px; background: var(--pill); font-size: 13px; }
+.wd .wd-foot { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-3); }
+.wd .wd-foot a { color: var(--blue); }
+#tip { position: fixed; z-index: 20; display: none; max-width: 340px; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 13px; line-height: 1.5; pointer-events: none; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); }
+#tip b { color: var(--text); font-weight: 600; }
+#tip .m { color: var(--text-3); }
+#tip .tt { margin-top: 3px; border-spacing: 8px 1px; }
+@media (max-width: 640px) {
+  .wd .row > .grow { min-width: 100%; }
+  .wd .tabs button { padding: 0 14px; font-size: 14px; }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 20 Hz Club · dashboard</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="head">
+<div>
+<p class="eyebrow">AI and Visualization 2026W · The 20 Hz Club · dashboard</p>
+<h1>What do three whale call detectors listen for?</h1>
+<p class="sub">The data behind our slides. BioDCASE 2026 Task 2, three models, three held-out test sites. Hover over a chart to see the values.</p>
+</div>
+<div class="legend" id="mlegend" aria-label="models"><span><i class="sw" data-c="{{yolo}}"></i>YOLO (task baseline)</span><span><i class="sw" data-c="{{whalevad}}"></i>Whale-VAD (2025 system)</span><span><i class="sw" data-c="{{nave}}"></i>NAVE (2026 system)</span></div>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+<footer>Built with <code>python -m aivis.phase2.dashboard</code> from the result tables of <code>aivis/phase1</code> and <code>aivis/phase2</code>, the same tables the slide figures use. Data: BioDCASE 2026 Task 2 development set.</footer>
+</div>
+<div id="tip" role="status"></div>
+<script>window.WD={{DATA}};</script>
+<script>
+{{JS}}</script>
+</body>
+</html>
