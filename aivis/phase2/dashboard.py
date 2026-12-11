@@ -69,19 +69,19 @@ THEMES = {
         "sal": {"a": [255, 255, 255], "b": [205, 52, 44], "c": [92, 14, 10], "k": 0.55},
         "txt": {"more": "Darker", "sal": "Red", "flat": "gold", "trans": "Orange"},
     },
-    "homepage": {  # Fjord dark: cool colours for the models, warm and violet for the call types
-        "models": {"yolo": "#6E8494", "whalevad": "#9ED3C0", "nave": "#7DB3DE"},
-        "classes": {"bmabz": "#F2C14E", "d": "#EE7B54", "bp": "#C792EA"},
+    "homepage": {  # Fjord dark, palette 1 "meadow calls": fjord tones for the models, yellow, green, sage for the calls
+        "models": {"yolo": "#E6EEF2", "whalevad": "#B8925A", "nave": "#5E9FD6"},
+        "classes": {"bmabz": "#F5E27A", "d": "#4CAF6E", "bp": "#A9CBBB"},
         "ink": "#E6EEF2", "grey": "#A3B4C0", "grid": "#1C3242", "bg": "#0B1620", "panel": "#10202D",
         "frame": "#2A4255", "tick": "#3B5468", "axis": "#7F95A4", "track": "#15293A", "neutral": "#7F95A4",
-        "play": "#E6EEF2", "band": "#D4C29A", "bandFill": "#2D2A20", "ctrl": "#A3B4C0", "ctrlFill": "#15293A",
+        "play": "#E6EEF2", "band": "#F5E27A", "bandFill": "#2A2816", "ctrl": "#7F95A4", "ctrlFill": "#15293A",
         "ctrlDot": "#4A6274",
-        "pitch": {"fill": "#15324A", "line": "#7DB3DE", "old": "#5E7385", "new": "#F2C14E", "newText": "#F2C14E"},
-        "ret": {"normal": "#7F95A4", "flat": "#D4C29A", "trans": "#7DB3DE"},
+        "pitch": {"fill": "#15324A", "line": "#5E9FD6", "old": "#5F7586", "new": "#F5E27A", "newText": "#F5E27A"},
+        "ret": {"normal": "#7F95A4", "flat": "#5E9FD6", "trans": "#5E9FD6"},
         "spec": {"lo": [7, 17, 26], "hi": [214, 228, 238], "gamma": 1.7},
-        "over": {"lo": [7, 17, 26], "hi": [120, 140, 156], "tint": [242, 170, 80], "gamma": 1.6},
-        "sal": {"a": [11, 22, 32], "b": [200, 140, 64], "c": [252, 236, 196], "k": 0.55},
-        "txt": {"more": "Brighter", "sal": "Amber", "flat": "sand", "trans": "Blue"},
+        "over": {"lo": [7, 17, 26], "hi": [120, 140, 156], "tint": [226, 178, 64], "gamma": 1.6},
+        "sal": {"a": [11, 22, 32], "b": [217, 169, 58], "c": [255, 241, 184], "k": 0.55},
+        "txt": {"more": "Brighter", "sal": "Gold", "flat": "blue", "trans": "Filled blue"},
     },
 }
 
